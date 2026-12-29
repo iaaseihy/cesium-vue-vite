@@ -29,7 +29,7 @@ function toVolume(bitmap: ImageBitmap): Uint8Array {
 /** 三维噪声和全球云量图。两者都带多级纹理，远处取平均值，画面才不会闪烁。 */
 export async function loadCloudTextures(context: unknown, signal: AbortSignal) {
   const [noiseImage, coverImage] = await Promise.all([
-    loadBitmap('/textures/clouds/noise.webp', signal), loadBitmap('/textures/clouds/cover.webp', signal, 'flipY'),
+    loadBitmap('/textures/clouds/noise.webp', signal), loadBitmap('/textures/clouds/cover.webp', signal, { imageOrientation: 'flipY' }),
   ])
   const filter = {
     minificationFilter: TextureMinificationFilter.LINEAR_MIPMAP_LINEAR, magnificationFilter: TextureMagnificationFilter.LINEAR,
