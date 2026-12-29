@@ -1,7 +1,8 @@
 import {
-  Cartesian3, Cartographic, ClippingPolygon, ClippingPolygonCollection, Color, ConstantProperty, PolygonHierarchy,
+  Cartesian3, Cartographic, Cesium3DTileStyle, ClippingPolygon, ClippingPolygonCollection, Color, ConstantProperty, PolygonHierarchy,
   createOsmBuildingsAsync, sampleTerrainMostDetailed,
 } from 'cesium'
+import { useCityLight } from '@/cesium/lib/looks'
 import type { FeatureSetup } from '@/cesium/types'
 import { densifyRing, squareRing, toRing } from '@/lib/geo'
 import { drawPolygon } from '@/cesium/tools/drawPolygon'
@@ -12,7 +13,9 @@ const POINTS_PER_EDGE = 24
 const setup: FeatureSetup = async (ctx, params) => {
   const { scene, viewer } = ctx
   const { globe } = scene
+  useCityLight(ctx)
   const tileset = await ctx.addTileset(createOsmBuildingsAsync())
+  tileset.style = new Cesium3DTileStyle({ color: "color('#e9e4da')" })
   // 一个 ClippingPolygonCollection 只能属于一个对象，地形和模型要各建一份。
   const forGlobe = new ClippingPolygonCollection()
   const forTiles = new ClippingPolygonCollection()

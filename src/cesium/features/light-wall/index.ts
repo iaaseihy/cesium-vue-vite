@@ -1,10 +1,12 @@
 import { Cartesian3, Cartographic, GeometryInstance, MaterialAppearance, Primitive, WallGeometry, sampleTerrainMostDetailed } from 'cesium'
+import { useNightLook } from '@/cesium/lib/looks'
 import type { FeatureSetup } from '@/cesium/types'
 import { WALL, createAnimatedMaterial } from '@/cesium/lib/animatedMaterial'
 import { densifyRing, squareRing, toRing, type LngLat } from '@/lib/geo'
 import { drawPolygon } from '@/cesium/tools/drawPolygon'
 
 const setup: FeatureSetup = async (ctx, params) => {
+  useNightLook(ctx)
   const { scene, viewer } = ctx
   const { material, setColor } = createAnimatedMaterial(ctx, WALL, params.color, () => params.speed)
   let edge: LngLat[] = []

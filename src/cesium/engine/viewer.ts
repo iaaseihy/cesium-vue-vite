@@ -5,16 +5,26 @@ import {
 /** 全应用唯一的 new Viewer。功能模块不得自行创建。 */
 export function createGlobe(container: HTMLElement, creditContainer: HTMLElement): { viewer: Viewer; terrainReady: Promise<void> } {
   Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN
+  const baseLayer = ImageryLayer.fromProviderAsync(
+    ArcGisMapServerImageryProvider.fromUrl('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'))
+  // 原始影像的海底蓝色过艳，会盖过叠加在上面的内容。
+  baseLayer.saturation = 0.82
+  baseLayer.contrast = 1.06
   const viewer = new Viewer(container, {
     creditContainer,
-    baseLayer: ImageryLayer.fromProviderAsync(
-      ArcGisMapServerImageryProvider.fromUrl('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer')),
+    baseLayer,
+    useBrowserRecommendedResolution: false,
+    msaaSamples: 4,
     animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
     sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
     selectionIndicator: false, shouldAnimate: false,
   })
   viewer.clock.currentTime = JulianDate.fromIso8601('2026-06-21T03:30:00Z')
+  // 高分屏按原生像素渲染，但不超过 2 倍，否则像素量成倍增加。
+  viewer.resolutionScale = Math.min(1, 2 / window.devicePixelRatio)
   viewer.scene.globe.depthTestAgainstTerrain = true
+  viewer.scene.globe.maximumScreenSpaceError = 1.6
+  viewer.scene.postProcessStages.fxaa.enabled = true
   const terrainReady = createWorldTerrainAsync({ requestVertexNormals: true, requestWaterMask: true })
     .then((provider) => { viewer.terrainProvider = provider })
   return { viewer, terrainReady }

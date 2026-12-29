@@ -19,6 +19,18 @@ export function ringBounds(ring: readonly LngLat[]) {
   return { west: Math.min(...lngs), east: Math.max(...lngs), south: Math.min(...lats), north: Math.max(...lats) }
 }
 
+/** 点到多边形边界的最短距离（米）。 */
+export function distanceToRing(lng: number, lat: number, ring: readonly LngLat[]): number {
+  const scaleX = METERS_PER_DEGREE * Math.cos((lat * Math.PI) / 180)
+  const local = ring.map(([x, y]) => [(x - lng) * scaleX, (y - lat) * METERS_PER_DEGREE])
+  return Math.min(...local.map(([ax, ay], i) => {
+    const [bx, by] = local[(i + 1) % local.length]
+    const dx = bx - ax, dy = by - ay
+    const t = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)))
+    return Math.hypot(ax + t * dx, ay + t * dy)
+  }))
+}
+
 export function toRing(positions: readonly Cartesian3[]): LngLat[] {
   return positions.map((position) => {
     const { longitude, latitude } = Cartographic.fromCartesian(position)

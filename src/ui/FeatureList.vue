@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useLab } from '@/composables/useLab'
 import { BLOCKS, features } from '@/core/registry'
 import type { BlockId } from '@/core/types'
@@ -8,8 +8,14 @@ const { active } = useLab()
 const query = ref('')
 const block = ref<BlockId>('cesium')
 const search = ref<HTMLInputElement>()
+const list = ref<HTMLElement>()
 
-watch(active, (feature) => { if (feature) block.value = feature.block })
+watch(active, async (feature) => {
+  if (!feature) return
+  block.value = feature.block
+  await nextTick()
+  list.value?.querySelector('.on')?.scrollIntoView({ block: 'nearest' })
+})
 
 /** 有搜索词时跨三块查找，没有时只列当前这一块。 */
 const groups = computed(() => {
@@ -38,7 +44,7 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
         <button v-for="item in BLOCKS" :key="item.id" :aria-pressed="!query && block === item.id" @click="block = item.id; query = ''">{{ item.label }}</button>
       </div>
     </header>
-    <div class="scroll">
+    <div ref="list" class="scroll">
       <section v-for="group in groups" :key="group.id">
         <h2>{{ group.label }}</h2>
         <RouterLink v-for="item in group.items" :key="item.id" :to="`/f/${item.id}`" :class="{ on: active?.id === item.id }">

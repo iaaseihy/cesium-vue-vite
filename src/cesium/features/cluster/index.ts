@@ -3,8 +3,8 @@ import {
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
 
-const ACCENT = Color.fromCssColorString('#ffd166')
-const INK = Color.fromCssColorString('#0d1719')
+const ACCENT = Color.fromCssColorString('#ff7a45')
+const INK = Color.fromCssColorString('#ffffff')
 
 const badgeSize = (count: number) => 30 + Math.min(24, count)
 
@@ -31,6 +31,10 @@ function createBadge(count: number): HTMLCanvasElement {
 }
 
 const setup: FeatureSetup = async (ctx, params) => {
+  const base = ctx.viewer.imageryLayers.get(0)
+  ctx.set(base, 'brightness', 0.62)
+  ctx.set(base, 'saturation', 0.5)
+  ctx.set(ctx.scene.globe, 'showWaterEffect', false)
   const source = await ctx.addDataSource(GeoJsonDataSource.load('/data/middle-schools.geojson'))
   for (const entity of source.entities.values) {
     entity.billboard = undefined

@@ -1,8 +1,10 @@
 import { Cartesian3, CircleGeometry, EllipsoidSurfaceAppearance, GeometryInstance, GroundPrimitive } from 'cesium'
+import { useNightLook } from '@/cesium/lib/looks'
 import type { FeatureSetup } from '@/cesium/types'
 import { RADAR, RIPPLE, createAnimatedMaterial } from '@/cesium/lib/animatedMaterial'
 
 const setup: FeatureSetup = async (ctx, params) => {
+  useNightLook(ctx)
   await ctx.guard(GroundPrimitive.initializeTerrainHeights())
   const materials = {
     ripple: createAnimatedMaterial(ctx, RIPPLE, params.color, () => params.speed),

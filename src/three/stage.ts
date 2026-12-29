@@ -9,7 +9,7 @@ export function createStage(container: HTMLElement, onReport: (readings: Reading
   /** 全应用唯一的 WebGLRenderer。功能模块不得自行创建。 */
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-  renderer.setClearColor('#0d1719')
+  renderer.setClearColor('#0b0d10')
   container.append(renderer.domElement)
 
   let current: ThreeContext | undefined

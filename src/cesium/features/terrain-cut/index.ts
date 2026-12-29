@@ -45,7 +45,7 @@ const setup: FeatureSetup = async (ctx, params) => {
     apply()
   }
   const outline = ctx.addEntity({
-    polyline: { positions: [], width: 2, material: Color.fromCssColorString('#ffd166'), clampToGround: true },
+    polyline: { positions: [], width: 2, material: Color.fromCssColorString('#ff7a45'), clampToGround: true },
   })
   const drawOutline = () => {
     outline.polyline!.positions = new ConstantProperty(Cartesian3.fromDegreesArray([...ring, ring[0]].flat()))

@@ -1,6 +1,7 @@
 import {
   ArcType, Cartesian3, Cartographic, EllipsoidGeodesic, GeometryInstance, PolylineGeometry, PolylineMaterialAppearance, Primitive,
 } from 'cesium'
+import { useNightLook } from '@/cesium/lib/looks'
 import type { FeatureSetup } from '@/cesium/types'
 import { FLOW, createAnimatedMaterial } from '@/cesium/lib/animatedMaterial'
 import type { LngLat } from '@/lib/geo'
@@ -22,6 +23,7 @@ function arc(from: LngLat, to: LngLat, lift: number): Cartesian3[] {
 }
 
 const setup: FeatureSetup = (ctx, params) => {
+  useNightLook(ctx)
   const { scene } = ctx
   const { material, setColor } = createAnimatedMaterial(ctx, FLOW, params.color, () => params.speed)
   let lines: Primitive | undefined
@@ -33,7 +35,7 @@ const setup: FeatureSetup = (ctx, params) => {
       asynchronous: false,
       geometryInstances: TARGETS.map((target) => new GeometryInstance({
         geometry: new PolylineGeometry({
-          positions: arc(ORIGIN, target, params.lift), width: 4, arcType: ArcType.NONE, vertexFormat: PolylineMaterialAppearance.VERTEX_FORMAT,
+          positions: arc(ORIGIN, target, params.lift), width: 12, arcType: ArcType.NONE, vertexFormat: PolylineMaterialAppearance.VERTEX_FORMAT,
         }),
       })),
       appearance: new PolylineMaterialAppearance({ material, translucent: true }),

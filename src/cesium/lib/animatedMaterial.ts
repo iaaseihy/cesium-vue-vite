@@ -6,9 +6,12 @@ export const FLOW = /* glsl */ `
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
   float head = fract(materialInput.st.s - u_time);
-  float glow = pow(head, 6.0);
-  material.emission = u_color.rgb * (0.7 + glow * 0.9);
-  material.alpha = u_color.a * (0.4 + glow * 0.6);
+  float glow = pow(head, 7.0);
+  float across = abs(materialInput.st.t - 0.5) * 2.0;
+  float core = 1.0 - smoothstep(0.10, 0.45, across);
+  float halo = pow(1.0 - across, 2.5);
+  material.emission = mix(u_color.rgb, vec3(1.0), core * glow * 0.75) * (0.75 + glow);
+  material.alpha = u_color.a * clamp(core * (0.22 + glow) + halo * (0.10 + glow * 0.55), 0.0, 1.0);
   return material;
 }`
 
@@ -17,9 +20,10 @@ export const WALL = /* glsl */ `
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
   float t = materialInput.st.t;
-  float band = smoothstep(0.82, 1.0, fract(t * 2.0 - u_time));
-  material.emission = u_color.rgb * (0.7 + band * 0.6);
-  material.alpha = u_color.a * clamp(pow(1.0 - t, 1.6) + band * 0.45 * (1.0 - t), 0.0, 1.0);
+  float band = pow(fract(t * 1.5 - u_time), 9.0);
+  float foot = exp(-t * 16.0);
+  material.emission = mix(u_color.rgb, vec3(1.0), foot * 0.6) * (0.8 + band * 0.5 + foot * 0.5);
+  material.alpha = u_color.a * clamp(pow(1.0 - t, 2.2) * 0.62 + band * 0.4 * (1.0 - t) + foot, 0.0, 1.0);
   return material;
 }`
 
@@ -28,9 +32,12 @@ export const RIPPLE = /* glsl */ `
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
   float r = length(materialInput.st - 0.5) * 2.0;
-  float wave = pow(fract(r * 3.0 - u_time), 5.0);
-  material.emission = u_color.rgb;
-  material.alpha = r > 1.0 ? 0.0 : u_color.a * wave * (1.0 - r);
+  float wave = fract(r * 3.0 - u_time);
+  float crest = smoothstep(0.93, 0.985, wave) * (1.0 - smoothstep(0.985, 1.0, wave));
+  float fade = 1.0 - smoothstep(0.55, 1.0, r);
+  float center = 1.0 - smoothstep(0.012, 0.022, r);
+  material.emission = mix(u_color.rgb, vec3(1.0), crest * 0.45 + center);
+  material.alpha = r > 1.0 ? 0.0 : u_color.a * clamp((pow(wave, 5.0) * 0.42 + crest) * fade + center, 0.0, 1.0);
   return material;
 }`
 
