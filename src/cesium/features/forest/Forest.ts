@@ -86,7 +86,7 @@ export class Forest {
         // 视线外的不画；近处放宽，避免树冠在画面边缘突然消失。
         if (distance > 40 && x * look.x + y * look.y + z * look.z < distance * 0.55) continue
         const bytes = source.subarray(i * STRIDE, (i + 1) * STRIDE)
-        const wanted = [distance < this.range.x, distance > this.range.x * 0.8]
+        const wanted = [distance < this.range.x, distance > this.range.x * 0.88]
         pair.forEach((level, k) => { if (wanted[k] && level.count < level.limit) level.staging.set(bytes, level.count++ * STRIDE) })
       }
       for (const level of pair) if (level.count) level.instances.copyFromArrayView(level.staging.subarray(0, level.count * STRIDE))

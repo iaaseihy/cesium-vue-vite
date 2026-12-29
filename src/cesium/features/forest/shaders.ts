@@ -18,7 +18,7 @@ vec3 turn(vec3 v, float yaw) {
 // x 为完整网格、y 为完整加简化网格的占比；三级用同一组值，过渡时不会缺一块。
 vec2 nearness(vec3 base, vec3 eye) {
   float d = length(base - eye);
-  return 1.0 - smoothstep(u_range * 0.8, u_range, vec2(d));
+  return 1.0 - smoothstep(u_range * 0.88, u_range, vec2(d));
 }
 vec2 sway(vec3 base, float lift) {
   float gust = 0.6 + 0.4 * sin(u_time * 0.5 + dot(base.xy, vec2(0.012, 0.019)));
@@ -50,7 +50,7 @@ float dither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.067
 const SHADE = /* glsl */ `
 vec3 shade(vec3 color, vec3 normal, float open, vec3 view, vec3 sun, float leaf, float dist) {
   vec3 albedo = pow(color, vec3(2.2));
-  albedo = mix(albedo, vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), 0.12);
+  albedo = mix(albedo, vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), 0.30);
   float day = smoothstep(-0.10, 0.25, sun.z);
   vec3 sunColor = mix(vec3(1.0, 0.46, 0.20), vec3(1.0, 0.94, 0.82), smoothstep(0.0, 0.40, sun.z)) * day;
   float facing = dot(normal, sun);

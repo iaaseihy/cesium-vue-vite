@@ -33,7 +33,8 @@ varying vec2 v_uv; varying vec4 v_look; varying vec3 v_normal; varying float v_s
 void main() {
   bool leaf = v_look.a > 0.5;
   vec4 texel = leaf ? texture2D(leaves, v_uv) : vec4(texture2D(bark, v_uv).rgb, 1.0);
-  if (texel.a < 0.4) discard;
+  if (texel.a < 0.3) discard;
+  texel.rgb /= texel.a;
   vec3 n = normalize(v_normal);
   gl_FragColor = normals ? vec4(n.xy * 0.5 + 0.5, v_sky, 1.0) : vec4(texel.rgb * v_look.rgb, 1.0);
 }`
@@ -82,6 +83,8 @@ window.bake = async (sources) => {
   }
   const leafTexture = new THREE.CanvasTexture(leaves)
   leafTexture.flipY = false
+  // 先乘透明度再缩小，叶片边缘才不会混进黑色。
+  leafTexture.premultiplyAlpha = true
   leafTexture.anisotropy = 4
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true })
