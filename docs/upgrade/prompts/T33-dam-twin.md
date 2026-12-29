@@ -1,11 +1,11 @@
 # T33 闸坝
 
-你在一个 Vue 3 + TypeScript 项目里工作，当前目录就是项目根目录，分支是 `main`。只完成下面这一个任务，不要顺手改别的。
+你在一个 Vue 3 + TypeScript 项目里工作，当前目录就是项目根目录，分支是 `upgrade`，不要动 `main`。只完成下面这一个任务，不要顺手改别的。
 
 ## 开始前
 
 1. 完整阅读 `AGENTS.md`，里面的规则必须遵守。
-2. 阅读参考功能：`src/cesium/features/forest/`、`src/cesium/features/terrain-cut/`。
+2. 阅读参考功能：旧版植被加载模型的写法（运行 `git show 40b7247:src/cesium/features/forest/index.ts` 查看）、`src/cesium/features/terrain-cut/`。
 3. 运行 `git status`，确认没有未提交的改动。有就停下来告诉我。
 
 ## 任务

@@ -28,7 +28,7 @@ grep -rnE "new (Cesium\.)?Viewer\(" src
 # 只能有一行，在 src/three/stage.ts
 grep -rnE "new WebGLRenderer\(|requestAnimationFrame\(" src
 
-# 目前 5 行：forest、ripple、light-wall、arc-lines、drawPolygon
+# 目前在这些地方：arc-lines、forest、light-wall、ocean、ripple、drawPolygon
 # 新增的行必须在同一文件里用 ctx.onDispose 登记清理
 grep -rnE "(primitives|groundPrimitives|postProcessStages|entities|dataSources)\.add\(|addImageryProvider\(|addEventListener\(" src/cesium/features src/cesium/tools src/three/features src/pages
 

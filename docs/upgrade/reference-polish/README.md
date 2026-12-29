@@ -13,6 +13,8 @@
 
 ## 没有接回主干的
 
+> 已过时：植被已用新的烘焙管线（`scripts/trees/`）重做并接回，`forest/` 只留作参考。界面仍未接回，见 T35。
+
 `forest/` 四个模块（`Forest.ts`、`plant.ts`、`assets.ts`、`imagery.ts`、`shaders.ts`）是 ez-tree 烘焙真树的渲染器，缺两样东西才跑得起来：
 
 1. 烘焙出来的树木网格与多角度贴图（`public/textures/forest/`、`public/models/trees/`），由 `scripts/bake-trees.mjs` 在浏览器里烘焙，约 25 分钟；

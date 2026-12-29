@@ -51,6 +51,7 @@ export default setup
 | 圈选后采样地形并计算 | `terrain-cut` |
 | 处理三维模型（3D Tiles） | `clip`、`flatten` |
 | 全屏后处理 | `clouds` |
+| 大量实例、按距离分级 | `forest` |
 | 地形着色 | `terrain-analysis` |
 | 叠加影像 | `compare` |
 | Three.js 场景、贴图、逐帧动画 | `time-tunnel` |
@@ -87,7 +88,7 @@ export default setup
 - 后处理里由深度还原位置，用 `czm_windowToEyeCoordinates(gl_FragCoord.xy, depth)`。
 - `GroundPrimitive` 和 `GroundPolylinePrimitive` 使用前要 `await ctx.guard(GroundPrimitive.initializeTerrainHeights())`。
 - 地形高程是椭球高，不是海拔。
-- `Model.fromGltfAsync` 只接受 `url`。内存中的模型先转成 Blob 地址，写法照 `forest`。
+- `Model.fromGltfAsync` 只接受 `url`。内存中的模型先转成 Blob 地址，加载完用 `URL.revokeObjectURL` 释放。
 - 一个 `ClippingPolygonCollection` 只能给一个对象用。
 - 聚合图标要自己设置 `cluster.billboard.id`，否则点击拾取不到。
 - Viewer 和 Cesium 对象不能放进 `ref` 或 `reactive`，要用 `shallowRef` 或普通变量。
