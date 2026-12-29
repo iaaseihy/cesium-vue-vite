@@ -7,7 +7,7 @@
 1. 不在旧代码上修补。旧代码已移到 `legacy/`，新工程在根目录，旧功能逐个迁移，迁完删掉 `legacy/`。
 2. 项目分成 Cesium、Three.js、通用能力三块，共用一套菜单、参数面板和清理机制。
 3. 现在有 15 个功能可用：13 个 Cesium 功能，1 个 Three.js 功能（时光隧道），1 个通用能力（登录与注册）。
-4. 改动都在 `upgrade` 分支，`main` 没有动。原来的代码打了 `legacy` 标签。
+4. 以后都在 `main` 分支上开发。重构前的代码可以从 `legacy` 标签找回。
 
 启动方法见根目录 [README.md](../../README.md)。截图在 [screenshots/](screenshots)。
 
