@@ -1,5 +1,5 @@
 import { WindLayer, type WindData } from 'cesium-wind-layer'
-import type { FeatureSetup } from '@/engine/types'
+import type { FeatureSetup } from '@/cesium/types'
 
 interface GribRecord { header: { nx: number; ny: number }; data: number[] }
 

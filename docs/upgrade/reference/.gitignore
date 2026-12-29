@@ -1,8 +1,0 @@
-node_modules
-dist
-.smoke
-*.local
-*.log
-.DS_Store
-.idea
-!package-lock.json

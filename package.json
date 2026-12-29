@@ -1,54 +1,33 @@
 {
-  "name": "cesium-vue-vite",
+  "name": "geo-lab",
   "private": true,
-  "version": "1.0.0",
   "type": "module",
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs && node scripts/smoke-draw.mjs && node scripts/smoke-blocks.mjs",
+    "check": "npm run typecheck && npm run test && npm run build && npm run smoke"
   },
   "dependencies": {
-    "@turf/turf": "^6.5.0",
-    "@zip.js/zip.js": "^2.3.12",
-    "axios": "^0.27.2",
-    "cesium": "1.104.0",
-    "cesium-popup-es6": "^0.28.0",
-    "coordtransform": "^2.1.2",
-    "dat.gui": "^0.7.9",
-    "delaunator": "^5.0.0",
-    "element-plus": "^2.2.17",
-    "flv.js": "^1.6.2",
-    "heatmap.js": "^2.0.5",
-    "jquery": "^3.6.0",
-    "js-cookie": "^2.2.0",
-    "jsencrypt": "^3.0.0-rc.1",
-    "jsqr": "^1.4.0",
-    "mars3d": "^3.5.8",
-    "mars3d-cesium": "^1.105.0",
-    "mockjs": "^1.1.0",
-    "moment": "^2.29.4",
-    "qs": "^6.11.0",
-    "three": "^0.138.3",
-    "three.path": "^1.0.1",
-    "vue": "^3.5.41",
-    "vue-router": "^4.0.0-0",
-    "vue-slider-component": "^3.2.20",
-    "vuex": "^4.0.0-0",
-    "webrtc-adapter": "^8.1.0"
+    "cesium": "1.148.1",
+    "three": "0.188.0",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
-    "@antv/l7": "^2.2.41",
-    "@antv/l7-maps": "^2.2.41",
-    "@jiaminghi/data-view": "^2.10.0",
-    "@vitejs/plugin-vue": "^3.1.0",
-    "less": "^4.1.3",
-    "sass": "^1.26.5",
-    "stylus": "^0.54.7",
-    "vite": "^3.2.0",
-    "vite-plugin-cesium": "^1.2.22"
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-vue": "6.1.2",
+    "playwright": "1.66.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vite-plugin-static-copy": "4.1.1",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.5"
   }
 }

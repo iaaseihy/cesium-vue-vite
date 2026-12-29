@@ -1,4 +1,4 @@
-import type { FeatureMeta } from '@/engine/types'
+import type { FeatureMeta } from '@/cesium/types'
 
 const meta: FeatureMeta = {
   id: 'wind',
