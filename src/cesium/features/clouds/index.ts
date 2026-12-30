@@ -55,7 +55,8 @@ const setup: FeatureSetup = async (ctx, params) => {
       u_coverage: () => params.coverage,
       u_density: () => params.density,
       u_time: () => ((performance.now() - started) / 1000) * params.wind,
-      u_steps: () => STEPS[params.quality],
+      // 太空里云层只有几个像素厚，用不着满步数。
+      u_steps: () => Math.round(STEPS[params.quality] * (1 - 0.55 * distant())),
       u_pixelAngle: () => (2 * Math.tan((scene.camera.frustum as PerspectiveFrustum).fovy! / 2)) / (scene.drawingBufferHeight * 0.5),
       u_cameraHeight: () => scene.camera.positionCartographic.height,
     },

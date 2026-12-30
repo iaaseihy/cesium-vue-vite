@@ -32,9 +32,20 @@ for (const { id, block } of all.filter((item) => !wanted.length || wanted.includ
     const height = box.height + 48, width = (height * WIDTH) / HEIGHT
     clip = { x: box.x + box.width / 2 - width / 2, y: box.y - 24, width, height }
   } else {
-    await page.waitForTimeout(4000)
-    await page.waitForFunction(() => __lab.stage.value?.viewer?.scene.globe.tilesLoaded ?? true, undefined, { timeout: 60000 }).catch(() => console.log(`${id}：地球 60 秒内没有加载完`))
-    await page.waitForTimeout(3000)
+    // tilesLoaded 会在两批瓦片之间短暂变成 true，连续保持 6 秒才算加载完。
+    const loaded = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      const globe = __lab.stage.value?.viewer?.scene.globe
+      const end = performance.now() + 150000
+      let since = performance.now()
+      while (performance.now() - since < 6000) {
+        await wait(300)
+        if (globe && !globe.tilesLoaded) since = performance.now()
+        if (performance.now() > end) return false
+      }
+      return true
+    })
+    if (!loaded) console.log(`${id}：地球 150 秒内没有加载完，画面可能偏糊`)
   }
   const shot = (await page.screenshot({ type: 'png', clip })).toString('base64')
   const { data, deviation } = await page.evaluate(async ({ shot, WIDTH, HEIGHT }) => {

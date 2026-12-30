@@ -1,12 +1,13 @@
 /** 云的明暗：太阳直射、厚云透下来的散射光、天空光和地面反光。 */
 export const LIGHTING = /* glsl */ `
-float opticalDepthToSun(vec3 p, vec3 sun, float cover, float footprint) {
+// 朝太阳只走几公里，远小于一根云柱的宽度，云柱高度沿用起点的值。
+float opticalDepthToSun(vec3 p, vec3 sun, float cover, float column, float footprint) {
   float total = 0.0, travelled = 0.0;
   float stepSize = u_thickness * 0.022;
   for (int i = 0; i < 6; i++) {
     vec3 q = p + sun * (travelled + stepSize * 0.5);
     float size = max(footprint, stepSize * 0.5);
-    total += densityAt(q, cover, columnAt(q, size), size, i < 2) * stepSize;
+    total += densityAt(q, cover, column, size, i < 2) * stepSize;
     travelled += stepSize;
     stepSize *= 1.75;
   }
@@ -55,7 +56,7 @@ vec3 radianceAt(vec3 p, vec3 sun, float cosSun, float cover, float column, float
   vec3 sky = vec3(0.40, 0.53, 0.74) * mix(0.03, 1.0, day) * through * 0.62;
   vec3 diffuse = sunColor * max(elevation, 0.0) * through * 0.34;
   vec3 bounce = vec3(0.17, 0.155, 0.125) * day * (1.0 - y) * (1.0 - y) * (1.0 - 0.55 * cover);
-  vec3 direct = sunColor * scatter(opticalDepthToSun(p, sun, cover, footprint), cosSun) * 0.86;
+  vec3 direct = sunColor * scatter(opticalDepthToSun(p, sun, cover, column, footprint), cosSun) * 0.86;
   float shade = footprint > 300.0 ? mix(1.0, relief(p, sun, cover, footprint), smoothstep(300.0, 3000.0, footprint)) : 1.0;
   // 太空里看，薄云发灰、厚云才亮白。
   shade *= mix(1.0, mix(0.50, 1.04, smoothstep(0.25, 1.0, cover)), smoothstep(2000.0, 9000.0, footprint));

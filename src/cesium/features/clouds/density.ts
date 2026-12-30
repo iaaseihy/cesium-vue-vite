@@ -48,6 +48,7 @@ float coverAt(vec3 p, float footprint) {
 
 // 同一根云柱上下取同一个值，用来决定这里是矮云还是塔状高云。
 float columnAt(vec3 p, float footprint) {
+  if (footprint >= 6000.0) return 0.5;
   float column = textureLod(u_noise, (normalize(p) * R + drift()) / COLUMN_SIZE, max(lod(footprint, COLUMN_SIZE), 1.0)).r;
   // 远到分不清云柱时取平均值，否则太空里的厚云会布满颗粒。
   return mix(column, 0.5, smoothstep(1500.0, 6000.0, footprint));

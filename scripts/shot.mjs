@@ -26,8 +26,12 @@ for (const shot of shots) {
     for (const [key, value] of Object.entries(s.params ?? {})) __lab.setParam(key, value)
     const { camera, scene } = (await __lab.getStage('cesium')).viewer
     const settle = async () => {
-      const end = performance.now() + 25000
-      do await wait(500); while (!scene.globe.tilesLoaded && performance.now() < end)
+      const end = performance.now() + 60000
+      let since = performance.now()
+      while (performance.now() - since < 3000 && performance.now() < end) {
+        await wait(300)
+        if (!scene.globe.tilesLoaded) since = performance.now()
+      }
     }
     const move = (height) => camera.setView({
       destination: scene.globe.ellipsoid.cartographicToCartesian({ longitude: radians(s.lng), latitude: radians(s.lat), height }),
