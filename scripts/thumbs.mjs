@@ -1,0 +1,67 @@
+/**
+ * 生成功能列表里的缩略图。先运行 npm run dev，再运行：
+ *   npm run thumbs            全部重拍
+ *   npm run thumbs -- clouds  只拍指定功能
+ * 只在截图时隐藏版权标识，页面上的必须保留。
+ */
+import { writeFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+const WIDTH = 272, HEIGHT = 168
+const base = process.env.THUMBS_URL ?? 'http://localhost:5173/'
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const page = await browser.newPage({ viewport: { width: 960, height: 600 } })
+page.setDefaultTimeout(180000)
+page.on('pageerror', (error) => console.log('页面报错', error.message.slice(0, 600)))
+await page.goto(base)
+await page.waitForFunction(() => window.__lab?.features)
+// 画布的可见性写在元素的 style 上，这里必须用 display 才能盖过。
+await page.addStyleTag({ content: '.credits { display: none !important } .chrome > :not(.page) { visibility: hidden !important }' })
+
+const all = await page.evaluate(() => __lab.features.map(({ id, block }) => ({ id, block })))
+const wanted = process.argv.slice(2)
+let failed = 0
+for (const { id, block } of all.filter((item) => !wanted.length || wanted.includes(item.id))) {
+  await page.evaluate((id) => { location.hash = `#/f/${id}` }, id)
+  await page.waitForFunction((id) => __lab.active.value?.id === id && __lab.status.value === 'ready', id)
+  let clip = { x: 0, y: 0, width: 960, height: 600 }
+  if (block === 'pages') {
+    const card = page.locator('.page .panel').first()
+    await card.waitFor()
+    const box = await card.boundingBox()
+    const height = box.height + 48, width = (height * WIDTH) / HEIGHT
+    clip = { x: box.x + box.width / 2 - width / 2, y: box.y - 24, width, height }
+  } else {
+    await page.waitForTimeout(4000)
+    await page.waitForFunction(() => __lab.stage.value?.viewer?.scene.globe.tilesLoaded ?? true, undefined, { timeout: 60000 }).catch(() => console.log(`${id}：地球 60 秒内没有加载完`))
+    await page.waitForTimeout(3000)
+  }
+  const shot = (await page.screenshot({ type: 'png', clip })).toString('base64')
+  const { data, deviation } = await page.evaluate(async ({ shot, WIDTH, HEIGHT }) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${shot}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = WIDTH
+    canvas.height = HEIGHT
+    const context = canvas.getContext('2d')
+    context.imageSmoothingQuality = 'high'
+    const width = Math.min(image.width, (image.height * WIDTH) / HEIGHT), height = (width * HEIGHT) / WIDTH
+    context.drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height, 0, 0, WIDTH, HEIGHT)
+    const { data } = context.getImageData(0, 0, WIDTH, HEIGHT)
+    const light = Array.from({ length: WIDTH * HEIGHT }, (_, i) => data[i * 4] * 0.3 + data[i * 4 + 1] * 0.59 + data[i * 4 + 2] * 0.11)
+    const mean = light.reduce((sum, value) => sum + value, 0) / light.length
+    return {
+      data: canvas.toDataURL('image/webp', 0.84).split(',')[1],
+      deviation: Math.sqrt(light.reduce((sum, value) => sum + (value - mean) ** 2, 0) / light.length),
+    }
+  }, { shot, WIDTH, HEIGHT })
+  const file = `src/${block === 'pages' ? 'pages' : `${block}/features`}/${id}/thumb.webp`
+  const bytes = Buffer.from(data, 'base64')
+  const problem = deviation < 6 ? '画面空白' : bytes.length > 25000 ? '超过 25 KB' : ''
+  if (problem) failed++
+  else writeFileSync(file, bytes)
+  console.log(`${problem ? `失败（${problem}）` : '已生成'}  ${file}  ${(bytes.length / 1024).toFixed(1)} KB  明暗差 ${deviation.toFixed(1)}`)
+}
+await browser.close()
+process.exit(failed ? 1 : 0)

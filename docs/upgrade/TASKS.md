@@ -11,9 +11,9 @@
 
 1. 阅读 AGENTS.md 和 docs/upgrade/TASKS.md。
 2. 运行 git status。有未提交的改动就停下来告诉我。
-3. 在 TASKS.md 的“执行顺序”里找第一个没打勾的任务。只看打勾，不看提交记录。
+3. 在 TASKS.md 的“执行顺序”表里找第一个状态是“未开始”的任务，把它改成“进行中”。只看这张表，不看提交记录。如果已经有“进行中”的任务，先停下来问我。
 4. 告诉我你要做哪个任务，然后完整阅读它的提示词文件，严格照着做，包括里面的检查和提交步骤。
-5. 做完后在“执行顺序”里给它打勾，和代码一起提交。然后停下，不要接着做下一个，不要推送。告诉我改了什么、检查结果、哪些没有验证，以及我应该打开哪个页面、看什么。
+5. 做完后把它的状态改成“已完成”，和代码一起提交。提示词里写的“打勾”就是指这一步。然后停下，不要接着做下一个，不要推送。告诉我改了什么、检查结果、哪些没有验证，以及我应该打开哪个页面、看什么。
 
 T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 ```
@@ -28,43 +28,45 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 
 ## 执行顺序
 
-前六个是上一轮没做完的，先做。
+按从上到下的顺序做。状态只有三种：已完成、进行中、未开始，只在这张表里维护。
 
-- [ ] T22 [自动植被收尾](prompts/T22-forest.md)
-- [ ] T20 [体积云打磨](prompts/T20-clouds.md)
-- [ ] T21 [全球水体打磨](prompts/T21-ocean.md)
-- [ ] T35 [界面重做](prompts/T35-ui.md)
-- [ ] T36 [功能缩略图](prompts/T36-thumbs.md)
-- [ ] T17 [全球风场](prompts/T17-wind.md)
-- [ ] T02
-- [ ] T03
-- [ ] T04
-- [ ] T05
-- [ ] T06
-- [ ] T07
-- [ ] T08
-- [ ] T09
-- [ ] T10
-- [ ] T11
-- [ ] T12
-- [ ] T13
-- [ ] T14
-- [ ] T15
-- [ ] T16
-- [ ] T18
-- [ ] T19
-- [ ] T23
-- [ ] T24
-- [ ] T25
-- [ ] T26
-- [ ] T27
-- [ ] T28
-- [ ] T29
-- [ ] T30
-- [ ] T31
-- [ ] T32
-- [ ] T33
-- [ ] T34
+| 编号 | 任务 | 状态 |
+|---|---|---|
+| T22 | [自动植被收尾](prompts/T22-forest.md) | 已完成 |
+| T20 | [体积云打磨](prompts/T20-clouds.md) | 已完成 |
+| T21 | [全球水体打磨](prompts/T21-ocean.md) | 已完成 |
+| T35 | [界面重做](prompts/T35-ui.md) | 已完成 |
+| T36 | [功能缩略图](prompts/T36-thumbs.md) | 已完成 |
+| T17 | [全球风场](prompts/T17-wind.md) | 已完成 |
+| T02 | [建筑分层设色](prompts/T02-building-style.md) | 未开始 |
+| T03 | [底图风格](prompts/T03-basemap.md) | 未开始 |
+| T04 | [热力图](prompts/T04-heatmap.md) | 未开始 |
+| T05 | [道路流光](prompts/T05-road-flow.md) | 未开始 |
+| T06 | [区域遮罩](prompts/T06-region-mask.md) | 未开始 |
+| T07 | [测量](prompts/T07-measure.md) | 未开始 |
+| T08 | [淹没分析](prompts/T08-flood.md) | 未开始 |
+| T09 | [可视域](prompts/T09-viewshed.md) | 未开始 |
+| T10 | [经纬网和 WMS 图层](prompts/T10-graticule.md) | 未开始 |
+| T11 | [漫游](prompts/T11-roam.md) | 未开始 |
+| T12 | [公交回放](prompts/T12-bus-replay.md) | 未开始 |
+| T13 | [火箭发射](prompts/T13-rocket.md) | 未开始 |
+| T14 | [楼层拆解](prompts/T14-floor-explode.md) | 未开始 |
+| T15 | [楼层单体化](prompts/T15-floor-pick.md) | 未开始 |
+| T16 | [天气](prompts/T16-weather.md) | 未开始 |
+| T18 | [日照阴影](prompts/T18-sunlight.md) | 未开始 |
+| T19 | [矢量瓦片](prompts/T19-vector-tiles.md) | 未开始 |
+| T23 | [模型压平](prompts/T23-flatten.md) | 未开始 |
+| T24 | [体渲染](prompts/T24-volume.md) | 未开始 |
+| T25 | [老头环](prompts/T25-elden-ring.md) | 未开始 |
+| T26 | [火焰围栏](prompts/T26-fire-fence.md) | 未开始 |
+| T27 | [动画组](prompts/T27-animation-group.md) | 未开始 |
+| T28 | [模型动作](prompts/T28-model-action.md) | 未开始 |
+| T29 | [人物漫游](prompts/T29-walk-roam.md) | 未开始 |
+| T30 | [立体热力曲面](prompts/T30-heat-surface.md) | 未开始 |
+| T31 | [数据大屏](prompts/T31-dashboard.md) | 未开始 |
+| T32 | [扫码](prompts/T32-qrcode.md) | 未开始 |
+| T33 | [闸坝](prompts/T33-dam-twin.md) | 未开始 |
+| T34 | [删除旧代码](prompts/T34-cleanup.md) | 未开始 |
 
 ## 第一组：迁移旧功能
 

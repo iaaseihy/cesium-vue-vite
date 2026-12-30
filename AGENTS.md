@@ -17,8 +17,11 @@ npm run dev         # 开发
 npm run typecheck   # 类型检查
 npm run test        # 单元测试
 npm run build && node scripts/smoke.mjs <功能id>   # 只测一个功能
+npm run thumbs -- <功能id>   # 重拍列表缩略图，要先开着 npm run dev
 npm run check       # 完整检查，提交前必须通过
 ```
+
+新功能做完后要拍缩略图，没有时列表里显示占位色块。
 
 首次运行冒烟测试前执行 `npx playwright install chromium`。冒烟测试用软件渲染，很慢，这是正常的。不要为了加快速度而缩短等待时间。
 
@@ -54,6 +57,7 @@ export default setup
 | 大量实例、按距离分级 | `forest` |
 | 地形着色 | `terrain-analysis` |
 | 叠加影像 | `compare` |
+| 大量粒子、按像素定宽的线 | `wind` |
 | Three.js 场景、贴图、逐帧动画 | `time-tunnel` |
 | 表单、普通页面 | `account` |
 
@@ -91,6 +95,9 @@ export default setup
 - `Model.fromGltfAsync` 只接受 `url`。内存中的模型先转成 Blob 地址，加载完用 `URL.revokeObjectURL` 释放。
 - 一个 `ClippingPolygonCollection` 只能给一个对象用。
 - 聚合图标要自己设置 `cluster.billboard.id`，否则点击拾取不到。
+- `cesium-wind-layer` 0.10.1 不要用：线宽和线长直接加在裁剪坐标上，没有乘 `w`，镜头越高越细。按源码推算，1.2 万公里高度时线宽不到 1 像素、线长约 5 像素，所以几乎看不到。粒子线照 `wind` 按屏幕像素画。
+- 用 `Texture` 逐行更新数据时，浮点贴图要用 `Sampler.NEAREST`，着色器里用 `texelFetch` 读取。
+- 浪花、云这类平铺噪声，几层贴图的朝向要错开，远处看不清的那层要淡出并计入粗糙度，否则会出现规则纹。
 - Viewer 和 Cesium 对象不能放进 `ref` 或 `reactive`，要用 `shallowRef` 或普通变量。
 - `Texture3D`、`DrawCommand` 等没有官方类型，声明集中在 `src/cesium/engine/cesium-internals.d.ts`。
 - Three.js 0.188 与旧代码的 0.138 差别很大：`PlaneBufferGeometry` 改为 `PlaneGeometry`，`outputEncoding` 改为 `outputColorSpace`，`TextGeometry` 的 `height` 改为 `depth`，灯光强度的单位也变了，旧数值会偏暗。

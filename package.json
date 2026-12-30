@@ -12,7 +12,8 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs && node scripts/smoke-draw.mjs && node scripts/smoke-blocks.mjs",
-    "check": "npm run typecheck && npm run test && npm run build && npm run smoke"
+    "check": "npm run typecheck && npm run test && npm run build && npm run smoke",
+    "thumbs": "node scripts/thumbs.mjs"
   },
   "dependencies": {
     "cesium": "1.148.1",
