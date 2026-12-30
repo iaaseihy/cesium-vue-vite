@@ -1,7 +1,7 @@
 import type { Component } from 'vue'
 import type { BaseMeta, BlockId, Setup } from './types'
 
-export interface Feature extends BaseMeta { block: BlockId }
+export interface Feature extends BaseMeta { block: BlockId; thumb?: string }
 
 export const BLOCKS: { id: BlockId; label: string; categories: { id: string; label: string }[] }[] = [
   {
@@ -32,7 +32,12 @@ const metas = import.meta.glob<BaseMeta>(['../cesium/features/*/meta.ts', '../th
 const setups = import.meta.glob<Setup<any>>(['../cesium/features/*/index.ts', '../three/features/*/index.ts'], { import: 'default' })
 const pages = import.meta.glob<Component>('../pages/*/index.vue', { import: 'default' })
 
-export const features: Feature[] = Object.entries(metas).map(([path, meta]) => ({ ...meta, block: path.split('/')[1] as BlockId }))
+/** 列表里的缩略图，由 npm run thumbs 生成；没有时显示占位色块。 */
+const thumbs = import.meta.glob<string>(['../cesium/features/*/thumb.webp', '../three/features/*/thumb.webp', '../pages/*/thumb.webp'], { eager: true, query: '?url', import: 'default' })
+
+export const features: Feature[] = Object.entries(metas).map(([path, meta]) => ({
+  ...meta, block: path.split('/')[1] as BlockId, thumb: thumbs[path.replace('meta.ts', 'thumb.webp')],
+}))
 
 export function findFeature(id: string): Feature | undefined {
   return features.find((feature) => feature.id === id)

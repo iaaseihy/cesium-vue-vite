@@ -1,20 +1,35 @@
 :root {
-  --ink: #0d1719;
-  --panel: rgb(13 23 25 / 0.86);
-  --line: rgb(214 222 208 / 0.14);
-  --text: #e9e6da;
-  --muted: #9aa8a3;
-  --accent: #ffd166;
-  --danger: #ff8a70;
-  --gap: 12px;
-  --radius: 6px;
+  --ink: #0b0d10;
+  --panel: rgb(17 20 25 / 0.74);
+  --raised: rgb(255 255 255 / 0.07);
+  --hover: rgb(255 255 255 / 0.11);
+  --line: rgb(255 255 255 / 0.09);
+  --text: #f3f5f7;
+  --muted: #a3abb5;
+  --accent: #ff7a45;
+  --on-accent: #1d0c04;
+  --danger: #ff9d8a;
+  --gap: 14px;
+  --radius: 14px;
+  --radius-small: 8px;
   color-scheme: dark;
-  font: 14px/1.5 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  font: 14px/1.5 "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
 html, body, #app { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--text); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  backdrop-filter: blur(20px) saturate(1.3); box-shadow: 0 12px 40px rgb(0 0 0 / 0.28);
+}
 .number { font-variant-numeric: tabular-nums; }
+.button {
+  padding: 8px 14px; background: var(--raised); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background 0.15s;
+}
+.button:hover:enabled { background: var(--hover); }
+.button:disabled { opacity: 0.45; cursor: default; }
+.button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.button.primary:hover:enabled { background: #ff925f; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

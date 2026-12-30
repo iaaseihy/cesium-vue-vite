@@ -64,7 +64,7 @@ onUnmounted(() => clearInterval(timer))
     <section v-if="user" class="panel card">
       <h1>已登录</h1>
       <p>{{ user }}</p>
-      <button @click="user = ''">退出登录</button>
+      <button class="button" @click="user = ''">退出登录</button>
     </section>
     <form v-else class="panel card" novalidate @submit.prevent="submit">
       <h1>{{ mode === 'login' ? '登录' : '注册' }}</h1>
@@ -74,7 +74,7 @@ onUnmounted(() => clearInterval(timer))
         <label>验证码
           <span class="row">
             <input v-model.trim="form.code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
-            <button type="button" :disabled="busy || wait > 0" @click="sendCode">{{ wait > 0 ? `${wait} 秒后重发` : '获取验证码' }}</button>
+            <button type="button" class="button" :disabled="busy || wait > 0" @click="sendCode">{{ wait > 0 ? `${wait} 秒后重发` : '获取验证码' }}</button>
           </span>
         </label>
         <p v-if="errors.code" class="error">{{ errors.code }}</p>
@@ -87,7 +87,7 @@ onUnmounted(() => clearInterval(timer))
       </template>
       <p v-if="hint" role="status">{{ hint }}</p>
       <p v-if="failure" class="error" role="alert">{{ failure }}</p>
-      <button class="primary" :disabled="busy">{{ mode === 'login' ? '登录' : '注册' }}</button>
+      <button class="button primary" :disabled="busy">{{ mode === 'login' ? '登录' : '注册' }}</button>
       <button type="button" class="link" @click="switchTo(mode === 'login' ? 'register' : 'login')">
         {{ mode === 'login' ? '没有账号，去注册' : '已有账号，去登录' }}
       </button>
@@ -97,16 +97,15 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .center { display: grid; place-items: center; min-height: 100%; }
-.card { display: grid; gap: 10px; width: min(360px, 100%); padding: 24px; }
+.card { display: grid; gap: 10px; width: min(360px, 100%); padding: 28px; }
 h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
 p { margin: 0; color: var(--muted); }
 label { display: grid; gap: 4px; }
-input { width: 100%; min-width: 0; padding: 8px 10px; background: rgb(255 255 255 / 0.05); border: 1px solid var(--line); border-radius: 4px; }
+input { width: 100%; min-width: 0; padding: 10px 12px; background: var(--raised); border: 0; border-radius: var(--radius-small); }
 .row { display: flex; gap: 8px; }
 .row button { flex: none; }
-button { padding: 8px 12px; background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: default; }
-.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
-.link { border: 0; color: var(--muted); }
+.card > .button { padding: 10px; margin-top: 4px; }
+.link { padding: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.link:hover { color: var(--text); }
 .error { color: var(--danger); }
 </style>

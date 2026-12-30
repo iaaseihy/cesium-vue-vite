@@ -1,18 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { ParamSpec, ParamValue } from '@/core/types'
-defineProps<{ id: string; spec: ParamSpec; value: ParamValue }>()
+
+const props = defineProps<{ id: string; spec: ParamSpec; value: ParamValue }>()
 const emit = defineEmits<{ change: [value: ParamValue] }>()
 const target = (event: Event) => event.target as HTMLInputElement
+
+const fill = computed(() => (props.spec.type === 'range' ? `${((Number(props.value) - props.spec.min) / (props.spec.max - props.spec.min)) * 100}%` : ''))
+/** 选项少时直接摊开，少点一次。 */
+const segmented = computed(() => props.spec.type === 'select' && props.spec.options.length <= 3)
 </script>
 
 <template>
-  <label :for="id">
+  <fieldset v-if="spec.type === 'select' && segmented">
+    <legend>{{ spec.label }}</legend>
+    <div class="segments">
+      <label v-for="option in spec.options" :key="option.value">
+        <input type="radio" :name="id" :value="option.value" :checked="value === option.value" @change="emit('change', option.value)" />
+        <span>{{ option.label }}</span>
+      </label>
+    </div>
+  </fieldset>
+  <label v-else class="row" :for="id">
     <span>{{ spec.label }}</span>
     <output v-if="spec.type === 'range'" class="number">{{ value }}{{ spec.unit ? ` ${spec.unit}` : '' }}</output>
     <input v-if="spec.type === 'range'" :id="id" type="range" :min="spec.min" :max="spec.max" :step="spec.step" :value="value"
-      @input="emit('change', Number(target($event).value))" />
+      :style="{ '--fill': fill }" @input="emit('change', Number(target($event).value))" />
     <input v-else-if="spec.type === 'color'" :id="id" type="color" :value="value" @input="emit('change', target($event).value)" />
-    <input v-else-if="spec.type === 'toggle'" :id="id" type="checkbox" :checked="value === true" @change="emit('change', target($event).checked)" />
+    <input v-else-if="spec.type === 'toggle'" :id="id" type="checkbox" role="switch" :checked="value === true" @change="emit('change', target($event).checked)" />
     <select v-else :id="id" :value="value" @change="emit('change', target($event).value)">
       <option v-for="option in spec.options" :key="option.value" :value="option.value">{{ option.label }}</option>
     </select>
@@ -20,10 +35,27 @@ const target = (event: Event) => event.target as HTMLInputElement
 </template>
 
 <style scoped>
-label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 5px 0; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; min-height: 34px; padding: 3px 0; }
 output { color: var(--muted); }
-input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
-input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
-input[type="color"] { width: 40px; height: 24px; padding: 0; background: none; border: 1px solid var(--line); border-radius: 4px; }
-select { padding: 4px 8px; background: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+input[type="range"] { grid-column: 1 / -1; width: 100%; height: 22px; margin: 0; background: none; appearance: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), rgb(255 255 255 / 0.16) var(--fill)); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), rgb(255 255 255 / 0.16) var(--fill)); }
+input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; appearance: none; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); }
+input[type="checkbox"] { width: 38px; height: 22px; margin: 0; appearance: none; border-radius: 11px; background: rgb(255 255 255 / 0.18); cursor: pointer; transition: background 0.15s; }
+input[type="checkbox"]::before { content: ""; display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+input[type="checkbox"]:checked { background: var(--accent); }
+input[type="checkbox"]:checked::before { transform: translateX(16px); }
+input[type="color"] { width: 38px; height: 22px; padding: 0; background: none; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.25); border-radius: 6px; }
+select { padding: 5px 10px; background: #22272e; border: 0; border-radius: var(--radius-small); }
+fieldset { min-width: 0; margin: 0; padding: 6px 0; border: 0; }
+legend { padding: 0; margin-bottom: 6px; }
+.segments { display: flex; gap: 2px; padding: 3px; background: rgb(0 0 0 / 0.25); border-radius: var(--radius-small); }
+.segments label { flex: 1; position: relative; cursor: pointer; }
+.segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.segments span { display: block; padding: 4px 0; border-radius: 6px; text-align: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.segments input:checked + span { background: rgb(255 255 255 / 0.14); color: var(--text); }
+.segments input:focus-visible + span { outline: 2px solid var(--accent); }
 </style>

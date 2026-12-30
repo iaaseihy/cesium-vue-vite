@@ -44,14 +44,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 /* 两块画布叠在一起，默认都隐藏，由 stage.setVisible 显示当前这块，否则上层会挡住下层的鼠标操作。 */
 .canvas { position: fixed; inset: 0; visibility: hidden; }
 .page { grid-area: page; min-width: 0; min-height: 0; overflow: auto; }
-.credits { position: fixed; left: 288px; bottom: 10px; z-index: 1; font-size: 11px; }
+.credits { position: fixed; left: 306px; bottom: 12px; z-index: 1; font-size: 11px; }
 .chrome {
   position: fixed; inset: 0; padding: var(--gap); gap: var(--gap); pointer-events: none;
-  display: grid; grid-template: "list page inspector" 1fr "list status status" auto / 264px 1fr 288px;
+  display: grid; grid-template: "list page inspector" 1fr "list status status" auto / 280px 1fr 304px;
 }
 .chrome > * { pointer-events: auto; }
 .list { grid-area: list; min-height: 0; }
-.inspector { grid-area: inspector; align-self: start; max-height: 100%; overflow: auto; }
+.inspector { grid-area: inspector; align-self: start; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
 .status { grid-area: status; justify-self: end; }
 @media (max-width: 760px) {
   .chrome { grid-template: "list" auto "page" 1fr "inspector" auto "status" auto / 1fr; }

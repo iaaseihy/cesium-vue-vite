@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useLab } from '@/composables/useLab'
 import ParamControl from './ParamControl.vue'
 
 const { active, params, readings, status, message, running, flyHome, setParam, runAction } = useLab()
+
+const changed = computed(() => Object.entries(active.value?.params ?? {}).filter(([key, spec]) => params[key] !== spec.default))
+function restore() { for (const [key, spec] of changed.value) setParam(key, spec.default) }
 </script>
 
 <template>
@@ -19,25 +23,23 @@ const { active, params, readings, status, message, running, flyHome, setParam, r
         @change="setParam(String(key), $event)" />
       <p v-if="active.actions?.some((a) => a.id === 'draw')" class="summary">圈选时左键加点，右键闭合，Esc 取消。</p>
       <footer>
-        <button v-for="action in active.actions" :key="action.id" :class="{ primary: action.primary }" :disabled="running !== ''" @click="runAction(action.id)">{{ action.label }}</button>
-        <button @click="flyHome">回到起始视角</button>
+        <button v-for="action in active.actions" :key="action.id" class="button" :class="{ primary: action.primary }" :disabled="running !== ''" @click="runAction(action.id)">{{ action.label }}</button>
+        <button class="button" @click="flyHome">回到起始视角</button>
+        <button v-if="changed.length" class="button" @click="restore">恢复默认参数</button>
       </footer>
     </template>
   </aside>
 </template>
 
 <style scoped>
-aside { padding: 16px; }
-h1 { margin: 0; font-size: 18px; font-weight: 600; }
-.summary { margin: 4px 0 10px; color: var(--muted); }
+aside { padding: 18px; }
+h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.summary { margin: 4px 0 12px; color: var(--muted); }
 .error { margin: 8px 0; color: var(--danger); }
-dl { margin: 12px 0; border-top: 1px solid var(--line); }
-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+dl { margin: 14px 0; padding: 4px 12px; background: rgb(0 0 0 / 0.22); border-radius: 10px; }
+dl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+dl div + div { border-top: 1px solid var(--line); }
 dt { color: var(--muted); }
 dd { margin: 0; text-align: right; }
-footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-button { padding: 6px 12px; background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: default; }
-button:hover:enabled { border-color: var(--muted); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 </style>
