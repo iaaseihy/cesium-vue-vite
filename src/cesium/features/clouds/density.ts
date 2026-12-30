@@ -18,7 +18,7 @@ const float EXTINCTION = 0.014;
 
 float remap(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.0); }
 float lod(float footprint, float size) { return log2(max(footprint * 128.0 / size, 1.0)); }
-vec3 drift() { return vec3(u_time * 14.0, u_time * 6.0, 0.0); }
+vec3 drift() { return vec3(5.0, 2.0, 0.0) * u_time; }
 
 // 相机到壳层二次方程的常数项 c 由 CPU 用双精度算好传入，避免 float32 相消误差。
 bool hitShell(vec3 ro, vec3 rd, vec3 invRadii, float c, out vec2 t) {
@@ -39,7 +39,7 @@ float heightFraction(vec3 p) { return (length(p * u_invRadiiBase) - 1.0) * R / u
 
 float coverAt(vec3 p, float footprint) {
   vec3 n = normalize(p);
-  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5 - u_time * 2.0e-7, asin(n.z) / czm_pi + 0.5);
+  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5 - u_time * 1.0e-7, asin(n.z) / czm_pi + 0.5);
   float w = textureLod(u_cover, uv, log2(max(footprint / 9800.0, 1.0))).r;
   // 拉开对比：薄雾收成晴空，厚云保持不透明，云缝才干净。
   w = mix(w, smoothstep(0.08, 1.0, w), 0.8);
@@ -58,6 +58,22 @@ float topOf(float cover, float column) {
   return mix(0.22, 1.0, clamp(smoothstep(0.15, 0.95, cover) * 0.4 + smoothstep(0.38, 0.80, column) * 0.75, 0.0, 1.0));
 }
 
+// 大涡的两个通道同时扭曲小涡坐标。两级相对主体缓慢错动，云边会卷曲而不是整块平移。
+float edgeErosion(vec3 p, float y, float footprint) {
+  vec3 q = p + drift();
+  vec3 curl = q + vec3(0.7, -0.4, 1.1) * u_time;
+  vec2 eddy = textureLod(u_noise, curl / DETAIL_SIZE, lod(footprint, DETAIL_SIZE)).rg - 0.5;
+  float edge = eddy.y * 0.78 + eddy.x * 0.22;
+  if (footprint < 100.0) {
+    vec3 warp = vec3(eddy, eddy.x - eddy.y) * 165.0;
+    vec3 wisp = q.zxy * vec3(1.0, -1.0, 1.0) + warp + vec3(-0.6, 0.3, 0.8) * u_time;
+    float fine = textureLod(u_noise, wisp / WISP_SIZE, lod(footprint, WISP_SIZE)).g;
+    edge += (fine - 0.5) * 0.46 * (1.0 - smoothstep(22.0, 100.0, footprint));
+  }
+  float erosion = 0.20 + 0.48 * edge * mix(1.0, -1.0, smoothstep(0.05, 0.35, y));
+  return clamp(erosion, 0.0, 0.46) * (1.0 - smoothstep(90.0, 300.0, footprint));
+}
+
 // footprint 为一个像素（或一步）覆盖的米数，用来选纹理层级；看不清单朵云时直接用云量，画面不会闪烁。
 float densityAt(vec3 p, float cover, float column, float footprint, bool detailed) {
   float h = heightFraction(p);
@@ -66,7 +82,7 @@ float densityAt(vec3 p, float cover, float column, float footprint, bool detaile
   float y = h / top;
   if (y >= 1.0) return 0.0;
   float far = smoothstep(1200.0, 6000.0, footprint);
-  float profile = smoothstep(0.0, 0.10, y) * smoothstep(1.0, 0.40, y);
+  float profile = smoothstep(0.0, 0.10, y) * (1.0 - smoothstep(0.40, 1.0, y));
   // 云量图就是俯视时的不透明度，反推出对应的密度，远看才与真实云图一致。
   float smooth_ = -log(1.0 - 0.97 * cover) * profile / (EXTINCTION * u_thickness * top * 0.65);
   if (far >= 1.0) return smooth_ * u_density;
@@ -75,11 +91,8 @@ float densityAt(vec3 p, float cover, float column, float footprint, bool detaile
   float shape = textureLod(u_noise, (p + drift()) / SHAPE_SIZE, max(lod(footprint, SHAPE_SIZE), 1.2)).r;
   float amount = mix(0.40, 0.98, cover) + (column - 0.5) * 0.55;
   float d = remap(shape * (0.30 + 0.70 * profile), 1.0 - amount, 1.0) * smoothstep(0.02, 0.25, cover) * smoothstep(0.0, 0.07, y);
-  if (detailed && d > 0.0 && footprint < 260.0) {
-    float detail = textureLod(u_noise, (p + drift() * 1.6) / DETAIL_SIZE, lod(footprint, DETAIL_SIZE)).g;
-    if (footprint < 40.0) detail = mix(detail, textureLod(u_noise, (p + drift() * 2.2) / WISP_SIZE, lod(footprint, WISP_SIZE)).g, 0.32 * (1.0 - smoothstep(12.0, 40.0, footprint)));
-    // 云底是丝状，云顶是团状；只啃边缘，不掏空云心。
-    float erosion = mix(detail, 1.0 - detail, clamp(y * 4.0, 0.0, 1.0)) * 0.42 * (1.0 - smoothstep(0.1, 0.6, d)) * (1.0 - smoothstep(80.0, 260.0, footprint));
+  if (detailed && d > 0.0 && d < 0.6 && footprint < 300.0) {
+    float erosion = edgeErosion(p, y, footprint) * (1.0 - smoothstep(0.1, 0.6, d));
     d = remap(d, erosion, 1.0);
   }
   return mix(smoothstep(0.06, 0.40, d) * mix(0.55, 1.15, y), smooth_, far) * u_density;

@@ -8,11 +8,13 @@ import { FeatureContext } from './engine/FeatureContext'
 import { createGlobe, sceneCensus } from './engine/viewer'
 import type { FeatureMeta } from './types'
 
-export function createStage(
+export async function createStage(
   container: HTMLElement, credits: HTMLElement, onReport: (readings: Reading[]) => void, onNotice: (text: string) => void,
 ) {
   const { viewer, terrainReady } = createGlobe(container, credits)
-  const settled = terrainReady.catch((error) => {
+  // 在共享画布可用之前确定地形提供器，避免首次进入时从椭球切到真实地形。
+  viewer.useDefaultRenderLoop = false
+  await terrainReady.catch((error) => {
     onNotice(`全球地形未加载，请检查 VITE_CESIUM_ION_TOKEN。${error instanceof Error ? error.message : String(error)}`)
   })
   const runner = new FeatureRunner((id) => new FeatureContext(viewer, id, onReport))
@@ -30,10 +32,7 @@ export function createStage(
   const stage = {
     viewer,
     async start(feature: FeatureMeta, params, flyDuration) {
-      const handle = await runner.start(feature.id, async () => {
-        await settled
-        return loadSetup<FeatureContext>(feature.id)
-      }, params)
+      const handle = await runner.start(feature.id, () => loadSetup<FeatureContext>(feature.id), params)
       if (handle) flyHome(feature, flyDuration)
       return handle
     },

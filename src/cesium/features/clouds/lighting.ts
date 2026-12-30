@@ -3,13 +3,14 @@ export const LIGHTING = /* glsl */ `
 // 朝太阳只走几公里，远小于一根云柱的宽度，云柱高度沿用起点的值。
 float opticalDepthToSun(vec3 p, vec3 sun, float cover, float column, float footprint) {
   float total = 0.0, travelled = 0.0;
-  float stepSize = u_thickness * 0.022;
+  // 前两步贴近受光面，最后一步仍能覆盖一层云厚。
+  float stepSize = u_thickness * 0.016;
   for (int i = 0; i < 6; i++) {
     vec3 q = p + sun * (travelled + stepSize * 0.5);
     float size = max(footprint, stepSize * 0.5);
     total += densityAt(q, cover, column, size, i < 2) * stepSize;
     travelled += stepSize;
-    stepSize *= 1.75;
+    stepSize *= 1.9;
   }
   return total * EXTINCTION;
 }
@@ -52,11 +53,17 @@ vec3 radianceAt(vec3 p, vec3 sun, float cosSun, float cover, float column, float
   vec3 sunColor = sunColorAt(elevation, footprint);
   // 头顶的云越厚，透下来的光越少：矮云的底发亮，高云的底发暗。
   float above = (1.0 - y) * top * u_thickness * EXTINCTION * u_density * mix(0.35, 1.0, smoothstep(0.3, 0.75, column * 0.6 + cover * 0.4));
-  float through = 1.0 / (1.0 + 0.085 * above);
+  float tau = day > 0.0 ? opticalDepthToSun(p, sun, cover, column, footprint) : 0.0;
+  // 用同一条光线估算云缝的散射光。远景仍以整根云柱为准，防止出现采样条带。
+  float local = 1.0 - smoothstep(300.0, 1800.0, footprint);
+  float occlusion = mix(above, tau * max(elevation, 0.28), local * 0.55);
+  float through = 1.0 / (1.0 + 0.105 * occlusion);
   vec3 sky = vec3(0.40, 0.53, 0.74) * mix(0.03, 1.0, day) * through * 0.62;
   vec3 diffuse = sunColor * max(elevation, 0.0) * through * 0.34;
-  vec3 bounce = vec3(0.17, 0.155, 0.125) * day * (1.0 - y) * (1.0 - y) * (1.0 - 0.55 * cover);
-  vec3 direct = sunColor * scatter(opticalDepthToSun(p, sun, cover, column, footprint), cosSun) * 0.86;
+  float underside = (1.0 - y) * (1.0 - y) * day;
+  vec3 bounce = vec3(0.19, 0.165, 0.135) * underside * (1.0 - 0.55 * cover);
+  bounce += sunColor * underside * local * through * 0.14;
+  vec3 direct = sunColor * scatter(tau, cosSun) * 0.86;
   float shade = footprint > 300.0 ? mix(1.0, relief(p, sun, cover, footprint), smoothstep(300.0, 3000.0, footprint)) : 1.0;
   // 太空里看，薄云发灰、厚云才亮白。
   shade *= mix(1.0, mix(0.50, 1.04, smoothstep(0.25, 1.0, cover)), smoothstep(2000.0, 9000.0, footprint));

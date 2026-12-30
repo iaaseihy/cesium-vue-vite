@@ -4,7 +4,10 @@ import {
 
 /** 全应用唯一的 new Viewer。功能模块不得自行创建。 */
 export function createGlobe(container: HTMLElement, creditContainer: HTMLElement): { viewer: Viewer; terrainReady: Promise<void> } {
-  Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN
+  const token = import.meta.env.VITE_CESIUM_ION_TOKEN?.trim()
+  // 仅本机预览允许保留 Cesium SDK 自带的评估配置。
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  if (token || !local) Ion.defaultAccessToken = token ?? ''
   const baseLayer = ImageryLayer.fromProviderAsync(
     ArcGisMapServerImageryProvider.fromUrl('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'))
   // 原始影像的海底蓝色过艳，会盖过叠加在上面的内容。

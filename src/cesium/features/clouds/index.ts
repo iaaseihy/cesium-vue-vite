@@ -3,6 +3,7 @@ import {
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
 import { beijingTime } from '@/cesium/lib/beijingTime'
+import { cloudTime } from '@/lib/cloudTime'
 import { COMPOSITE } from './composite'
 import { MARCH } from './march'
 import { loadCloudTextures } from './textures'
@@ -38,7 +39,7 @@ const setup: FeatureSetup = async (ctx, params) => {
   ctx.set(base, 'brightness', 0.8)
   ctx.set(base, 'saturation', 0.72)
   ctx.set(base, 'contrast', 1.14)
-  const started = performance.now()
+  const time = cloudTime(performance.now(), params.wind)
   const march = new PostProcessStage({
     name: 'lab_clouds_march',
     fragmentShader: MARCH,
@@ -54,7 +55,7 @@ const setup: FeatureSetup = async (ctx, params) => {
       u_thickness: () => params.thickness,
       u_coverage: () => params.coverage,
       u_density: () => params.density,
-      u_time: () => ((performance.now() - started) / 1000) * params.wind,
+      u_time: () => time(performance.now()),
       // 太空里云层只有几个像素厚，用不着满步数。
       u_steps: () => Math.round(STEPS[params.quality] * (1 - 0.55 * distant())),
       u_pixelAngle: () => (2 * Math.tan((scene.camera.frustum as PerspectiveFrustum).fovy! / 2)) / (scene.drawingBufferHeight * 0.5),
@@ -72,6 +73,7 @@ const setup: FeatureSetup = async (ctx, params) => {
   }))
   return {
     onParam(key, value) {
+      if (key === 'wind') time(performance.now(), value as number)
       if (key === 'hour') ctx.viewer.clock.currentTime = beijingTime(value as number)
     },
   }
