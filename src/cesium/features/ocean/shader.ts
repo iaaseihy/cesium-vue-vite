@@ -1,4 +1,8 @@
-import { TILES } from './WaveField'
+import { TILES, TURNS } from './WaveField'
+
+const float = (value: number) => value.toFixed(6)
+/** 贴图朝向到东北方向的旋转矩阵。 */
+const turn = (angle: number) => `mat2(${float(Math.cos(angle))}, ${float(Math.sin(angle))}, ${float(-Math.sin(angle))}, ${float(Math.cos(angle))})`
 
 export const WATER = /* glsl */ `
 uniform sampler2D swell;
@@ -14,6 +18,15 @@ uniform float opacity;
 uniform vec4 deepColor;
 uniform vec4 scatterColor;
 
+const mat2 TURN_A = ${turn(TURNS[0])};
+const mat2 TURN_B = ${turn(TURNS[1])};
+const mat2 TURN_C = ${turn(TURNS[2])};
+// 整数矩阵既旋转又缩小，贴图仍能无缝平铺，镜头移动时波纹不会跳。
+const mat2 FINER = mat2(3.0, 1.0, -1.0, 3.0);
+const mat2 FINEST = mat2(5.0, -4.0, 4.0, 5.0);
+const float FINER_SIZE = 3.1623;
+const float FINEST_SIZE = 6.4031;
+
 vec3 skyColor(float elevation, float sunElevation, float towardSun) {
   float day = smoothstep(-0.12, 0.25, sunElevation);
   float low = 1.0 - smoothstep(0.0, 0.35, sunElevation);
@@ -24,30 +37,40 @@ vec3 skyColor(float elevation, float sunElevation, float towardSun) {
 
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
-  float water = smoothstep(0.35, 0.65, materialInput.waterMask);
+  float mask = materialInput.waterMask;
+  float water = smoothstep(0.12, 0.62, mask);
   vec3 toEye = czm_inverseViewRotation * materialInput.positionToEyeEC;
   vec2 offset = -vec2(dot(toEye, east), dot(toEye, north));
   float dist = length(toEye);
 
-  vec4 a = texture(swell, (cameraTileA.xy + offset) / ${TILES[0].toFixed(1)});
-  vec4 b = texture(chop, (cameraTileA.zw + offset) / ${TILES[1].toFixed(1)});
-  vec4 c = texture(ripple, (cameraTileB.xy + offset) / ${TILES[2].toFixed(1)});
-  // 细波再缩小一次，贴近海面时才不发糊。
-  vec4 e = texture(ripple, (cameraTileB.xy + offset).yx * vec2(1.0, -1.0) / 3.1);
-  // 只在贴近海面时可见的毛细波，两层错开方向流动。
-  float near = 1.0 - smoothstep(25.0, 140.0, dist);
-  vec2 fine = near > 0.0 ? texture(ripple, (cameraTileB.xy + offset) / 1.7 + 0.21).xy + texture(ripple, (cameraTileB.xy + offset).yx / 0.9).yx * 0.7 : vec2(0.0);
-  // 同一张贴图放大几十倍当作阵风，让远处海面有明暗斑块，而不是一片均匀的颜色。
-  float gust = texture(chop, (cameraTileB.zw + offset) / 5200.0).x + texture(swell, (cameraTileB.zw + offset) / 26000.0).x;
-  gust = clamp(1.0 + gust * 4.0, 0.45, 1.7);
+  vec4 a = texture(swell, (cameraTileA.xy + offset * TURN_A) / ${TILES[0].toFixed(1)});
+  vec4 b = texture(chop, (cameraTileA.zw + offset * TURN_B) / ${TILES[1].toFixed(1)});
+  vec2 uvC = (cameraTileB.xy + offset * TURN_C) / ${TILES[2].toFixed(1)};
+  vec4 c = texture(ripple, uvC);
+  vec4 e = texture(ripple, FINER * uvC);
+  vec2 world = cameraTileB.zw + offset;
+  // 几公里宽的长浪和阵风斑块，让远处海面有疏密明暗，而不是一片均匀的颜色。
+  vec2 broad = texture(swell, world / 2711.0).xy + texture(swell, world.yx / 9170.0 + 0.4).yx;
+  float gust = texture(chop, world / 5200.0).x + texture(swell, world / 26000.0).x + texture(chop, world.yx / 1730.0 + 0.3).y * 0.7;
+  gust = clamp(1.0 + gust * 4.0, 0.40, 1.8);
   if (water <= 0.0) { material.alpha = 0.0; return material; }
+
+  // 只在贴近海面时可见的毛细波。
+  float near = 1.0 - smoothstep(20.0, 160.0, dist);
+  vec2 fine = near > 0.0 ? TURN_C * (texture(ripple, FINEST * uvC + 0.21).xy * FINEST) / FINEST_SIZE * near : vec2(0.0);
+  // 波长小到看不清时逐级淡出，淡出的坡度在下面计入粗糙度，规则的格子就不会显出来。
+  vec2 slopeA = TURN_A * a.xy * (1.0 - smoothstep(6000.0, 40000.0, dist));
+  vec2 slopeB = TURN_B * b.xy * (1.0 - smoothstep(700.0, 4500.0, dist));
+  vec2 slopeC = TURN_C * c.xy * (1.0 - smoothstep(120.0, 900.0, dist));
+  vec2 slopeE = TURN_C * (e.xy * FINER) / FINER_SIZE * (1.0 - smoothstep(60.0, 400.0, dist)) * 0.7;
 
   vec3 view = toEye / dist;
   vec3 up = normalize((czm_viewerPositionWC - toEye) * vec3(1.0, 1.0, 1.0067395));
-  vec2 slope = a.xy + b.xy + (c.xy + vec2(-e.y, e.x) * 0.6 + fine * near * 0.55) * gust;
+  vec2 slope = slopeA + slopeB + (slopeC + slopeE + fine * 0.6) * gust + broad * 0.45 * smoothstep(400.0, 4000.0, dist);
   // 贴图缩小后被平均掉的坡度不能丢，转成粗糙度，远处因此仍有正确的反光带，也不会出现摩尔纹。
-  float variance = max(a.z - dot(a.xy, a.xy), 0.0) + max(b.z - dot(b.xy, b.xy), 0.0) + (max(c.z - dot(c.xy, c.xy), 0.0) + max(e.z - dot(e.xy, e.xy), 0.0) * 0.36) * gust;
-  variance = max(variance, 0.0012);
+  float variance = max(a.z - dot(slopeA, slopeA), 0.0) + max(b.z - dot(slopeB, slopeB), 0.0) + (max(c.z - dot(slopeC, slopeC), 0.0) + max(e.z * 0.5 - dot(slopeE, slopeE), 0.0)) * gust;
+  // 远处的光带边缘由阵风打散。
+  variance = max(variance * mix(1.0, 0.75 + 0.55 * gust, smoothstep(500.0, 6000.0, dist)), 0.0012);
   vec3 normal = normalize(up - east * slope.x - north * slope.y);
   float facing = max(dot(normal, view), 0.0);
   normal = normalize(normal + view * max(0.04 - dot(normal, view), 0.0));
@@ -64,9 +87,14 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   vec3 sky = skyColor(elevation, sunElevation, pow(max(dot(normalize(mirrored - up * dot(mirrored, up) + 1e-4), flatSun), 0.0), 3.0));
 
   // 逆光看波峰时，光从薄薄的浪尖透过来。
-  float crest = clamp(length(slope) * 1.6, 0.0, 1.0);
+  float crest = clamp(length(slopeA + slopeB) * 2.2 + length(slopeC) * 0.5, 0.0, 1.0);
+  float shallow = 1.0 - smoothstep(0.35, 0.98, mask);
   float through = pow(max(dot(-view, sun), 0.0), 3.0) * crest;
   vec3 body = deepColor.rgb * (0.45 + 0.55 * max(sunElevation, 0.0)) + scatterColor.rgb * (0.10 + 0.22 * crest * max(sunElevation, 0.0) + 0.55 * through);
+
+  // 迎着视线的浪面看得进水里，颜色偏绿；背面偏深蓝。
+  body *= 0.78 + 0.55 * clamp(facing, 0.0, 1.0) * crest + 0.22 * (gust - 1.0);
+  body = mix(body, scatterColor.rgb * (0.35 + 0.75 * max(sunElevation, 0.0)), shallow * 0.75);
 
   vec3 halfway = normalize(view + sun);
   float cosHalf = max(dot(normal, halfway), 0.05);
@@ -74,15 +102,31 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float facets = exp(-tanSquared / (variance * 2.0)) / (czm_twoPi * variance * pow(cosHalf, 4.0));
   float glintFresnel = 0.02 + 0.98 * pow(1.0 - max(dot(view, halfway), 0.0), 5.0);
   float glint = glintFresnel * facets / (4.0 * max(facing, 0.12)) * smoothstep(-0.02, 0.06, sunElevation);
-  vec3 sunColor = mix(vec3(1.0, 0.55, 0.26), vec3(1.0, 0.95, 0.86), smoothstep(0.0, 0.35, sunElevation));
+  vec3 sunColor = mix(vec3(1.0, 0.55, 0.26), vec3(1.0, 0.93, 0.80), smoothstep(0.0, 0.62, sunElevation));
 
-  vec3 color = mix(body * day, sky, clamp(fresnel, 0.0, 1.0)) + sunColor * (1.0 - exp(-glint * 2.4));
-  // 浪花要在大浪和风浪同时挤压的地方才出现，否则像均匀撒盐。
-  float lace = smoothstep(-0.10, 0.16, c.x + e.y * 0.8 + b.y * 0.5);
-  float foam = clamp((a.w * 0.8 + b.w * 0.6) * mix(0.18, 1.0, lace) * foamAmount, 0.0, 1.0);
-  // 浪花破碎后留下顺风的淡色条纹。
-  foam = max(foam, smoothstep(9.0, 20.0, windSpeed) * smoothstep(0.02, 0.22, gust - 1.0 + c.x * 0.4) * lace * 0.22 * foamAmount);
-  foam *= mix(1.0, 0.6, smoothstep(2000.0, 20000.0, dist));
+  // 三个颜色分开压缩：光带边缘是金色，只有最亮的碎光接近白色。
+  vec3 spark = 1.0 - exp(-sunColor * sqrt(sunColor) * pow(glint, 0.74) * mix(0.80, 1.5, smoothstep(800.0, 6000.0, dist)));
+  vec3 color = mix(body * day, sky, clamp(fresnel, 0.0, 1.0)) + spark;
+  // 泡沫的网眼：两层细波叠出的脊线，近看是一丝一丝的，不是一块白斑。
+  float ripples = sqrt((0.003 + 0.00512 * windSpeed) / 6.0);
+  float web = 1.0 - smoothstep(0.0, ripples * 0.8, abs(c.x + e.y * 0.9 + fine.x * 0.8));
+  // 远处细波被平均掉，网眼会糊成一整片，这时改用平均覆盖率。
+  float blurred = clamp((c.z - dot(c.xy, c.xy)) / (ripples * ripples * 1.4), 0.0, 1.0);
+  web = mix(web, 0.28, blurred);
+  // 用细波噪声当门槛，浪花边缘是碎的，不是一团失焦的白斑。
+  float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) / (ripples * 4.0), 0.0, 1.0);
+  float clump = smoothstep(0.35, 0.75, grain);
+  float breaking = clamp(b.w * (0.75 + 0.5 * a.w) + a.w * 0.12, 0.0, 1.0);
+  float whitecap = smoothstep(grain * 0.55 + 0.38, grain * 0.55 + 0.56, breaking);
+  float residue = smoothstep(grain * 0.5 + 0.12, grain * 0.5 + 0.55, breaking) * web * 0.5;
+  float foam = max(whitecap, residue);
+  // 大风时泡沫顺风拉成淡色条纹。
+  foam = max(foam, smoothstep(9.0, 20.0, windSpeed) * smoothstep(0.15, 0.8, gust - 1.0 + c.x) * web * 0.10);
+  foam *= foamAmount * mix(1.0, 0.55, smoothstep(2000.0, 20000.0, dist));
+  // 拍岸的白浪：贴着岸线的一窄条，随浪起伏进退。
+  float surge = (slopeA.x + slopeB.x + slopeB.y) * 1.3 + (gust - 1.0) * 0.12;
+  float surf = smoothstep(0.16, 0.36, mask + surge * 0.4) * (1.0 - smoothstep(0.50, 0.92, mask + surge));
+  foam = clamp(max(foam, surf * mix(0.45, 1.0, clump) * min(foamAmount, 1.0) * 0.6), 0.0, 1.0);
   color = mix(color, vec3(0.86, 0.90, 0.92) * mix(0.05, 0.95, day), foam);
 
   // 地球光照会在材质之后再乘一次，这里先除掉，否则反光发灰。
@@ -93,6 +137,6 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   color /= clamp(lambert * 5.0 + 0.3, 0.0, 1.0);
 #endif
   material.diffuse = color;
-  material.alpha = water * mix(opacity * mix(1.0, 0.8, smoothstep(2.0e5, 3.0e6, dist)), 1.0, clamp(fresnel + glint + foam, 0.0, 1.0));
+  material.alpha = water * mix(opacity * mix(1.0, 0.62, shallow) * mix(1.0, 0.8, smoothstep(2.0e5, 3.0e6, dist)), 1.0, clamp(fresnel + glint + foam, 0.0, 1.0));
   return material;
 }`

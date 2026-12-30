@@ -2,7 +2,7 @@ import { Cartesian3, Color, Material, Matrix4, Transforms } from 'cesium'
 import { beijingTime } from '@/cesium/lib/beijingTime'
 import type { FeatureSetup } from '@/cesium/types'
 import { WATER } from './shader'
-import { TILES, WaveField } from './WaveField'
+import { TILES, TURNS, WaveField } from './WaveField'
 
 /** 相机离开原点这么远就重设局部坐标系，保证坐标精度，也让波面始终贴着当地海平面。 */
 const REBASE_DISTANCE = 60000
@@ -36,6 +36,11 @@ const setup: FeatureSetup = (ctx, params) => {
 
   const origin = new Cartesian3(), toLocal = new Matrix4(), local = new Cartesian3()
   const wrap = (value: number, size: number) => ((value % size) + size) % size
+  /** 相机在第 i 级贴图里的位置，先转到贴图朝向再取模。 */
+  const inTile = (i: number, x: number, y: number) => {
+    const cos = Math.cos(TURNS[i]), sin = Math.sin(TURNS[i])
+    return [wrap(x * cos + y * sin, TILES[i]), wrap(y * cos - x * sin, TILES[i])]
+  }
   const started = performance.now()
   ctx.listen(scene.preUpdate, () => {
     field.time = ((performance.now() - started) / 1000) * params.speed
@@ -48,8 +53,9 @@ const setup: FeatureSetup = (ctx, params) => {
       Cartesian3.fromElements(frame[4], frame[5], frame[6], uniforms.north)
     }
     const { x, y } = Matrix4.multiplyByPoint(toLocal, camera.positionWC, local)
-    uniforms.cameraTileA = { x: wrap(x, TILES[0]), y: wrap(y, TILES[0]), z: wrap(x, TILES[1]), w: wrap(y, TILES[1]) }
-    uniforms.cameraTileB = { x: wrap(x, TILES[2]), y: wrap(y, TILES[2]), z: x, w: y }
+    const [a, b, c] = TILES.map((_, i) => inTile(i, x, y))
+    uniforms.cameraTileA = { x: a[0], y: a[1], z: b[0], w: b[1] }
+    uniforms.cameraTileB = { x: c[0], y: c[1], z: x, w: y }
   })
   return {
     onParam(key, value) {

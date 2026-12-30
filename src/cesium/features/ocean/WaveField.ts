@@ -9,6 +9,8 @@ const WAVES = 56
 const GRAVITY = 9.81
 /** 三级波面贴图的边长（米）：涌浪、风浪、细波。互不成整数倍，叠加后看不出重复。 */
 export const TILES = [487, 83, 13.7] as const
+/** 三级贴图各自的朝向（弧度）。平铺方向错开，重复的格子就不会对齐成规则纹；波浪本身仍顺着风。 */
+export const TURNS = [0.35, -0.62, 1.13] as const
 
 const BAKE = /* glsl */ `
 uniform vec4 u_waves[${WAVES}];
@@ -34,7 +36,7 @@ void main() {
     slope -= w.xy * k0 * w.z * sin(phase);
     squeeze += length(w.xy) * k0 * w.z * cos(phase);
   }
-  out_FragColor = vec4(slope, dot(slope, slope), smoothstep(u_foam, u_foam + 0.22, squeeze));
+  out_FragColor = vec4(slope, dot(slope, slope), smoothstep(u_foam, u_foam + 0.42, squeeze));
 }`
 
 interface Wave { x: number; y: number; amplitude: number; phase: number; omega: number }
@@ -56,7 +58,7 @@ function createWaves(tile: number, windSpeed: number, windAngle: number, seed: n
   })
 }
 
-/** 每帧在 GPU 上算出三张波面贴图：xy 坡度，z 坡度平方（求粗糙度用），w 浪花。作为 primitive 加入场景。 */
+/** 每帧在 GPU 上算出三张波面贴图：xy 坡度，z 坡度平方（求粗糙度用），w 浪花（低值是残留泡沫，高值是正在破碎的浪尖）。作为 primitive 加入场景。 */
 export class WaveField {
   readonly textures: any[]
   private readonly commands: any[]
@@ -91,9 +93,9 @@ export class WaveField {
   setWind(speed: number, direction: number): void {
     // 风向是风吹来的方向，波浪朝相反方向传播；贴图 x 朝东、y 朝北。
     const angle = ((270 - direction) * Math.PI) / 180
-    this.waves = TILES.map((tile, i) => createWaves(tile, speed, angle, 17 + i * 31))
+    this.waves = TILES.map((tile, i) => createWaves(tile, speed, angle - TURNS[i], 17 + i * 31))
     // 风速约 5 m/s 以上才出现浪花，越大越多。
-    this.foam = 0.46 - 0.021 * Math.min(Math.max(speed - 5, 0), 17) + (speed < 5 ? 1 : 0)
+    this.foam = 0.385 - 0.011 * Math.min(Math.max(speed - 5, 0), 17) + (speed < 5 ? 1 : 0)
   }
 
   update(frameState: any): void {
