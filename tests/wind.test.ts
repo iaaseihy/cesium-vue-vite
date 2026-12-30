@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { advance, sampleWind, spawn, type WindGrid } from '@/lib/wind'
+import { mulberry32 } from '@/lib/scatter'
+
+/** 4 列 3 行：经度 0/90/180/270，纬度 90/0/-90。 */
+const grid: WindGrid = { nx: 4, ny: 3, u: [0, 0, 0, 0, 10, 20, 30, 40, 0, 0, 0, 0], v: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3] }
+
+describe('sampleWind', () => {
+  it('格点上取原值，格点间线性过渡', () => {
+    expect(sampleWind(grid, 90, 0)).toEqual([20, 2])
+    expect(sampleWind(grid, 45, 0)[0]).toBeCloseTo(15)
+    expect(sampleWind(grid, 0, 45)).toEqual([5, 1.5])
+  })
+  it('经度首尾相接，负经度等同加 360', () => {
+    expect(sampleWind(grid, 315, 0)[0]).toBeCloseTo(25)
+    expect(sampleWind(grid, -90, 0)).toEqual(sampleWind(grid, 270, 0))
+  })
+  it('两极不越界', () => {
+    expect(sampleWind(grid, 10, 90)[1]).toBe(1)
+    expect(sampleWind(grid, 10, -90)[1]).toBe(3)
+  })
+})
+
+describe('advance', () => {
+  it('赤道上东风分量每秒 111319.49 米等于 1 度', () => {
+    const [lng, lat] = advance(10, 0, [111319.49, 0], 1)
+    expect(lng).toBeCloseTo(11)
+    expect(lat).toBe(0)
+  })
+  it('纬度 60° 处同样的距离跨过两倍经度', () => {
+    expect(advance(0, 60, [111319.49, 0], 1)[0]).toBeCloseTo(2)
+  })
+  it('越过 180° 经线后回到西经', () => {
+    expect(advance(179.5, 0, [111319.49, 0], 1)[0]).toBeCloseTo(-179.5)
+  })
+})
+
+describe('spawn', () => {
+  it('落在范围内，跨 180° 经线也正确', () => {
+    const random = mulberry32(3)
+    for (let i = 0; i < 200; i++) {
+      const [lng, lat] = spawn({ west: 170, east: -170, south: -10, north: 20 }, random)
+      expect(Math.abs(lng)).toBeGreaterThanOrEqual(170)
+      expect(lat).toBeGreaterThanOrEqual(-10)
+      expect(lat).toBeLessThanOrEqual(20)
+    }
+  })
+})
