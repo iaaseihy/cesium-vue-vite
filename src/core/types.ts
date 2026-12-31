@@ -3,6 +3,7 @@ import type { Quality } from '@/lib/quality'
 export type ParamValue = number | string | boolean
 
 export type ParamSpec =
+  | { type: 'text'; label: string; default: string; placeholder?: string }
   | { type: 'range'; label: string; min: number; max: number; step: number; default: number; unit?: string }
   | { type: 'color'; label: string; default: string }
   | { type: 'toggle'; label: string; default: boolean }

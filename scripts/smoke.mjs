@@ -49,7 +49,7 @@ for (const { id, block } of targets) {
   if (!problems.length) {
     problems.push(...await page.evaluate(async (block) => {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-      const extremes = { range: (s) => [s.min, s.max], toggle: (s) => [!s.default], select: (s) => s.options.map((o) => o.value), color: () => ['#ff0000'] }
+      const extremes = { text: () => ['西湖 01', ''], range: (s) => [s.min, s.max], toggle: (s) => [!s.default], select: (s) => s.options.map((o) => o.value), color: () => ['#ff0000'] }
       for (const [key, spec] of Object.entries(__lab.active.value.params ?? {})) {
         for (const value of [...extremes[spec.type](spec), spec.default]) { __lab.setParam(key, value); await wait(500) }
       }

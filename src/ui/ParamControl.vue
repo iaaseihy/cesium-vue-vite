@@ -31,6 +31,8 @@ const fill = computed(() => {
         <span aria-hidden="true">{{ value }}</span>
         <input :id="id" type="color" :value="value" @input="emit('change', target($event).value)" />
       </label>
+      <input v-else-if="spec.type === 'text'" :id="id" type="text" :value="value" :placeholder="spec.placeholder"
+        maxlength="24" @input="emit('change', target($event).value)" />
       <input v-else-if="spec.type === 'toggle'" :id="id" type="checkbox" role="switch" :checked="value === true"
         @change="emit('change', target($event).checked)" />
       <select v-else :id="id" :value="value" @change="emit('change', target($event).value)">
@@ -79,10 +81,11 @@ input[type="checkbox"]::after {
 }
 input[type="checkbox"]:checked::before { background: var(--accent); }
 input[type="checkbox"]:checked::after { transform: translateX(var(--gap)); }
-.swatch, select {
+.swatch, select, input[type="text"] {
   display: flex; align-items: center; gap: var(--space-3); height: var(--control); padding-inline: var(--space-3);
   background: var(--raised); border: var(--stroke-base); border-radius: var(--radius-small); color: var(--text); cursor: pointer;
 }
+input[type="text"] { width: 13em; cursor: text; }
 .swatch { text-transform: uppercase; font-family: ui-monospace, monospace; }
 .swatch:hover, select:hover { border-color: var(--highlight); }
 input[type="color"] { width: var(--space-6); padding: var(--unit) 0; background: none; border: none; }
