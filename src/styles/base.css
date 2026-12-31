@@ -9,11 +9,18 @@
   --accent: #ff7a45;
   --on-accent: #1d0c04;
   --danger: #ff9d8a;
-  --gap: 14px;
-  --radius: 14px;
+  --unit: 8px;
+  --gap: 16px;
+  --caption: 12px;
+  --body: 14px;
+  --title: 20px;
+  --control: 40px;
+  --inset: rgb(0 0 0 / 0.25);
+  --selected: rgb(255 255 255 / 0.14);
+  --radius: 16px;
   --radius-small: 8px;
   color-scheme: dark;
-  font: 14px/1.5 "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  font: var(--body)/20px "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
@@ -26,7 +33,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .number { font-variant-numeric: tabular-nums; }
 .button {
-  padding: 8px 14px; background: var(--raised); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background 0.15s;
+  min-height: var(--control); padding: var(--unit) var(--gap); background: var(--raised); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background 0.15s;
 }
 .button:hover:enabled { background: var(--hover); }
 .button:disabled { opacity: 0.45; cursor: default; }

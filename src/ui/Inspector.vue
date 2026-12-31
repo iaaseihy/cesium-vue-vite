@@ -32,14 +32,16 @@ function restore() { for (const [key, spec] of changed.value) setParam(key, spec
 </template>
 
 <style scoped>
-aside { padding: 18px; }
-h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
-.summary { margin: 4px 0 12px; color: var(--muted); }
-.error { margin: 8px 0; color: var(--danger); }
-dl { margin: 14px 0; padding: 4px 12px; background: rgb(0 0 0 / 0.22); border-radius: 10px; }
-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+aside { padding: var(--gap); }
+h1 { margin: 0; font-size: var(--title); line-height: 24px; font-weight: 650; letter-spacing: -0.01em; }
+.summary { margin: var(--unit) 0 var(--gap); color: var(--muted); font-size: var(--caption); line-height: 20px; }
+.error { margin: var(--unit) 0; color: var(--danger); overflow-wrap: anywhere; }
+dl { margin: var(--gap) 0; padding: 0 var(--gap); background: var(--inset); border-radius: var(--radius-small); }
+dl div { display: flex; justify-content: space-between; align-items: center; gap: var(--unit); min-height: var(--control); }
 dl div + div { border-top: 1px solid var(--line); }
 dt { color: var(--muted); }
 dd { margin: 0; text-align: right; }
-footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+footer { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--unit); margin-top: var(--gap); }
+footer .primary { grid-column: 1 / -1; }
+footer button { padding-inline: var(--unit); }
 </style>

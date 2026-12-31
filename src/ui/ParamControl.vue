@@ -35,27 +35,28 @@ const segmented = computed(() => props.spec.type === 'select' && props.spec.opti
 </template>
 
 <style scoped>
-.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; min-height: 34px; padding: 3px 0; }
-output { color: var(--muted); }
-input[type="range"] { grid-column: 1 / -1; width: 100%; height: 22px; margin: 0; background: none; appearance: none; cursor: pointer; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--unit); min-height: var(--control); line-height: 24px; }
+output { color: var(--muted); text-align: right; font-size: var(--caption); }
+.row:has([type="range"]) { padding-bottom: var(--unit); }
+input[type="range"] { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; background: none; appearance: none; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), rgb(255 255 255 / 0.16) var(--fill)); }
 input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), rgb(255 255 255 / 0.16) var(--fill)); }
 input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; appearance: none; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); }
 input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); }
-input[type="checkbox"] { width: 38px; height: 22px; margin: 0; appearance: none; border-radius: 11px; background: rgb(255 255 255 / 0.18); cursor: pointer; transition: background 0.15s; }
-input[type="checkbox"]::before { content: ""; display: block; width: 18px; height: 18px; margin: 2px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+input[type="checkbox"] { width: var(--control); height: 24px; margin: 0; appearance: none; border-radius: 12px; background: rgb(255 255 255 / 0.18); cursor: pointer; transition: background 0.15s; }
+input[type="checkbox"]::before { content: ""; display: block; width: 20px; height: 20px; margin: 2px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 input[type="checkbox"]:checked { background: var(--accent); }
 input[type="checkbox"]:checked::before { transform: translateX(16px); }
-input[type="color"] { width: 38px; height: 22px; padding: 0; background: none; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; }
+input[type="color"] { width: var(--control); height: 24px; padding: 0; background: none; border: 0; border-radius: var(--radius-small); overflow: hidden; cursor: pointer; }
 input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-input[type="color"]::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.25); border-radius: 6px; }
-select { padding: 5px 10px; background: #22272e; border: 0; border-radius: var(--radius-small); }
-fieldset { min-width: 0; margin: 0; padding: 6px 0; border: 0; }
-legend { padding: 0; margin-bottom: 6px; }
-.segments { display: flex; gap: 2px; padding: 3px; background: rgb(0 0 0 / 0.25); border-radius: var(--radius-small); }
+input[type="color"]::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.25); border-radius: var(--radius-small); }
+select { height: 32px; padding: 0 var(--unit); background: #22272e; border: 0; border-radius: var(--radius-small); }
+fieldset { min-width: 0; margin: 0 0 var(--unit); padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: var(--unit); line-height: 24px; }
+.segments { display: flex; padding: 4px; background: var(--inset); border-radius: var(--radius-small); }
 .segments label { flex: 1; position: relative; cursor: pointer; }
-.segments input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.segments span { display: block; padding: 4px 0; border-radius: 6px; text-align: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
-.segments input:checked + span { background: rgb(255 255 255 / 0.14); color: var(--text); }
+.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segments span { display: block; line-height: 32px; border-radius: var(--radius-small); text-align: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.segments input:checked + span { background: var(--selected); color: var(--text); }
 .segments input:focus-visible + span { outline: 2px solid var(--accent); }
 </style>

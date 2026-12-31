@@ -97,14 +97,13 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .center { display: grid; place-items: center; min-height: 100%; }
-.card { display: grid; gap: 10px; width: min(360px, 100%); padding: 28px; }
-h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+.card { display: grid; gap: var(--gap); width: min(360px, 100%); padding: 24px; }
+h1 { margin: 0; font-size: var(--title); line-height: 24px; font-weight: 600; }
 p { margin: 0; color: var(--muted); }
-label { display: grid; gap: 4px; }
-input { width: 100%; min-width: 0; padding: 10px 12px; background: var(--raised); border: 0; border-radius: var(--radius-small); }
+label { display: grid; gap: var(--unit); }
+input { width: 100%; min-width: 0; height: var(--control); padding: 0 var(--gap); background: var(--raised); border: 0; border-radius: var(--radius-small); }
 .row { display: flex; gap: 8px; }
 .row button { flex: none; }
-.card > .button { padding: 10px; margin-top: 4px; }
 .link { padding: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; }
 .link:hover { color: var(--text); }
 .error { color: var(--danger); }

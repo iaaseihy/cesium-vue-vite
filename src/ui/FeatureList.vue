@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useLab } from '@/composables/useLab'
 import { BLOCKS, features } from '@/core/registry'
 import type { BlockId } from '@/core/types'
+import FeatureThumb from './FeatureThumb.vue'
 
 const { active } = useLab()
 const query = ref('')
@@ -48,8 +49,7 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
       <section v-for="group in groups" :key="group.id">
         <h2>{{ group.label }}</h2>
         <RouterLink v-for="item in group.items" :key="item.id" :to="`/f/${item.id}`" :class="{ on: active?.id === item.id }">
-          <img v-if="item.thumb" :src="item.thumb" alt="" loading="lazy" />
-          <i v-else aria-hidden="true" />
+          <FeatureThumb :key="item.thumb" :src="item.thumb" />
           {{ item.title }}
         </RouterLink>
       </section>
@@ -60,21 +60,20 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
 
 <style scoped>
 nav { display: flex; flex-direction: column; overflow: hidden; }
-header { padding: 16px 14px 12px; }
-.brand { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 12px; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; color: var(--text); }
-.brand span { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
-input { width: 100%; padding: 8px 12px; background: var(--raised); border: 0; border-radius: var(--radius-small); }
+header { padding: var(--gap) var(--gap) var(--unit); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 var(--gap); font-size: var(--title); line-height: 24px; font-weight: 650; letter-spacing: -0.01em; text-decoration: none; color: var(--text); }
+.brand span { font-size: var(--caption); line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+input { width: 100%; height: var(--control); padding: 0 var(--gap); background: var(--raised); border: 0; border-radius: var(--radius-small); }
 input::placeholder { color: var(--muted); }
-.blocks { display: flex; gap: 2px; margin-top: 8px; padding: 3px; background: rgb(0 0 0 / 0.25); border-radius: var(--radius-small); }
-.blocks button { flex: 1; padding: 5px 0; background: none; border: 0; border-radius: 6px; color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
+.blocks { display: flex; margin-top: var(--unit); padding: 4px; background: var(--inset); border-radius: var(--radius-small); }
+.blocks button { flex: 1; height: 32px; padding: 0; background: none; border: 0; border-radius: var(--radius-small); color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
 .blocks button:hover { color: var(--text); }
-.blocks button[aria-pressed="true"] { background: rgb(255 255 255 / 0.14); color: var(--text); }
-.scroll { overflow: auto; padding: 0 8px 12px; }
-h2 { margin: 14px 8px 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
-section a { display: flex; align-items: center; gap: 12px; padding: 5px; border-radius: 10px; color: var(--text); text-decoration: none; transition: background 0.15s; }
+.blocks button[aria-pressed="true"] { background: var(--selected); color: var(--text); }
+.scroll { overflow: auto; padding: 0 var(--unit) var(--gap); overscroll-behavior: contain; }
+h2 { margin: var(--gap) var(--unit) var(--unit); letter-spacing: .06em; font-size: var(--caption); line-height: 16px; font-weight: 400; color: var(--muted); }
+section a { display: flex; align-items: center; gap: var(--gap); padding: var(--unit); border-radius: var(--radius-small); color: var(--text); text-decoration: none; transition: background 0.15s; }
 section a:hover { background: var(--raised); }
-section a.on { background: rgb(255 255 255 / 0.15); font-weight: 600; }
-img, i { flex: none; width: 68px; height: 42px; border-radius: 6px; object-fit: cover; background: linear-gradient(140deg, #2b333d, #161a20); }
-.on img, .on i { box-shadow: 0 0 0 2px var(--accent); }
-.empty { padding: 12px 8px; color: var(--muted); }
+section a.on { background: var(--selected); font-weight: 600; }
+.on .thumb { box-shadow: 0 0 0 2px var(--accent); }
+.empty { padding: var(--gap) var(--unit); overflow-wrap: anywhere; color: var(--muted); }
 </style>

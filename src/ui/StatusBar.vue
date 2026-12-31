@@ -25,9 +25,9 @@ onUnmounted(() => clearInterval(timer))
 </template>
 
 <style scoped>
-div { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 7px 16px; font-size: 12px; border-radius: 999px; }
+div { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: var(--control); gap: var(--unit) var(--gap); padding: var(--unit) var(--gap); font-size: var(--caption); line-height: 16px; border-radius: 999px; }
 .hint { color: var(--muted); }
 @media (max-width: 760px) { .hint { display: none; } }
 .error { color: var(--danger); }
-.notice { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notice { max-width: min(100%, 320px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
