@@ -27,20 +27,34 @@ export function advance(lng: number, lat: number, [u, v]: readonly [number, numb
   return [((((nextLng + 180) % 360) + 360) % 360) - 180, nextLat]
 }
 
+interface CameraPosition { x: number; y: number; z: number }
+
+/** 地表法线与地心指向相机的向量点积为负，说明在背面。 */
+function behind(camera: CameraPosition, lng: number, lat: number): boolean {
+  const x = lng * Math.PI / 180, y = lat * Math.PI / 180
+  return Math.cos(y) * (camera.x * Math.cos(x) + camera.y * Math.sin(x)) + camera.z * Math.sin(y) < 0
+}
+
 /** 是否已离开范围，四周留一成余量。 */
-export function outside({ west, east, south, north }: WindArea, lng: number, lat: number): boolean {
+export function outside({ west, east, south, north }: WindArea, lng: number, lat: number, camera?: CameraPosition): boolean {
   const width = east >= west ? east - west : east - west + 360
   const height = north - south
   if (lat < south - height * 0.1 || lat > north + height * 0.1) return true
   const across = (((lng - west + width * 0.1) % 360) + 360) % 360
-  return across > width * 1.2
+  return across > width * 1.2 || (!!camera && behind(camera, lng, lat))
 }
 
 /** 在范围内按面积均匀取一点，高纬度不会过密。 */
-export function spawn(area: WindArea, random: () => number): [number, number] {
+export function spawn(area: WindArea, random: () => number, camera?: CameraPosition): [number, number] {
   const width = area.east >= area.west ? area.east - area.west : area.east - area.west + 360
-  const lng = area.west + random() * width
   const sine = (lat: number) => Math.sin((Math.min(Math.max(lat, -MAX_LATITUDE), MAX_LATITUDE) * Math.PI) / 180)
   const low = sine(area.south), high = sine(area.north)
-  return [lng > 180 ? lng - 360 : lng, (Math.asin(low + random() * (high - low)) * 180) / Math.PI]
+  for (let attempt = 0; ; attempt++) {
+    const x = area.west + random() * width
+    const lng = x > 180 ? x - 360 : x
+    const lat = Math.asin(low + random() * (high - low)) * 180 / Math.PI
+    if (!camera || !behind(camera, lng, lat)) return [lng, lat]
+    // 镜头转向太空时可能沿用上一帧的背面范围，不能无限重试。
+    if (attempt === 23) return [lng < 0 ? lng + 180 : lng - 180, -lat]
+  }
 }

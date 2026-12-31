@@ -67,3 +67,27 @@ describe('粒子是否离开画面', () => {
     for (const lng of [-180, 0, 179.9]) expect(outside(globe, lng, 60)).toBe(false)
   })
 })
+
+describe('朝向镜头的半球', () => {
+  const globe = { west: -180, east: 180, south: -90, north: 90 }
+  it('跨日期变更线和俯视北极时只在正面撒点', () => {
+    const random = mulberry32(42)
+    for (let i = 0; i < 500; i++) {
+      const [lng] = spawn(globe, random, { x: -1, y: 0, z: 0 })
+      const [, lat] = spawn(globe, random, { x: 0, y: 0, z: 1 })
+      expect(Math.abs(lng)).toBeGreaterThanOrEqual(90)
+      expect(lat).toBeGreaterThanOrEqual(0)
+    }
+  })
+  it('镜头转到地球背面后，全球范围内的旧粒子也要重生', () => {
+    const camera = { x: 1, y: 0, z: 0 }
+    expect(outside(globe, 179, 20, camera)).toBe(true)
+    expect(outside(globe, 10, 20, camera)).toBe(false)
+  })
+  it('刚超出一成余量时重生', () => {
+    const area = { west: 170, east: -170, south: -10, north: 10 }
+    expect(outside(area, -168, 12)).toBe(false)
+    expect(outside(area, -167.99, 12)).toBe(true)
+    expect(outside(area, 168, -12.01)).toBe(true)
+  })
+})
