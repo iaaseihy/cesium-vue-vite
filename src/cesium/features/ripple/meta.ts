@@ -6,6 +6,7 @@ const meta: FeatureMeta = {
   category: 'effects',
   summary: '贴着地形起伏的扩散圆环和雷达扫描。',
   view: { lng: 103.606, lat: 30.965, height: 4800, heading: 0, pitch: -40 },
+  thumbView: { lng: 103.606, lat: 30.984, height: 2080, heading: 0, pitch: -34 },
   params: {
     mode: { type: 'select', label: '样式', options: [{ label: '扩散圆环', value: 'ripple' }, { label: '雷达扫描', value: 'radar' }], default: 'ripple' },
     color: { type: 'color', label: '颜色', default: '#5fe0c8' },

@@ -7,10 +7,11 @@
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
-const WIDTH = 272, HEIGHT = 168
+const WIDTH = 288, HEIGHT = 160
+const viewport = { width: 1080, height: 600 }
 const base = process.env.THUMBS_URL ?? 'http://localhost:5173/'
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-const page = await browser.newPage({ viewport: { width: 960, height: 600 } })
+const page = await browser.newPage({ viewport })
 page.setDefaultTimeout(180000)
 page.on('pageerror', (error) => console.log('页面报错', error.message.slice(0, 600)))
 await page.goto(base)
@@ -22,9 +23,23 @@ const all = await page.evaluate(() => __lab.features.map(({ id, block }) => ({ i
 const wanted = process.argv.slice(2)
 let failed = 0
 for (const { id, block } of all.filter((item) => !wanted.length || wanted.includes(item.id))) {
-  await page.evaluate((id) => { location.hash = `#/f/${id}` }, id)
-  await page.waitForFunction((id) => __lab.active.value?.id === id && __lab.status.value === 'ready', id)
-  let clip = { x: 0, y: 0, width: 960, height: 600 }
+  const error = await page.evaluate(async (id) => {
+    await __lab.open(id, 0)
+    if (__lab.status.value !== 'ready') return __lab.message.value || '加载失败'
+    const feature = __lab.active.value
+    if (feature.thumbView) __lab.stage.value.flyHome({ ...feature, view: feature.thumbView }, 0)
+    // 在光带接近终点时暂停，避免缩小后只看得见出发城市。
+    if (id === 'arc-lines') {
+      await new Promise((resolve) => setTimeout(resolve, 1700))
+      __lab.setParam('speed', 0)
+    }
+  }, id)
+  if (error) {
+    console.log(`失败  ${id}：${error}`)
+    failed++
+    continue
+  }
+  let clip = { x: 0, y: 0, ...viewport }
   if (block === 'pages') {
     const card = page.locator('.page .panel').first()
     await card.waitFor()

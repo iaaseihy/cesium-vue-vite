@@ -6,6 +6,7 @@ const meta: FeatureMeta = {
   category: 'effects',
   summary: '沿圈选边界升起一圈发光的墙，底边贴合地形。',
   view: { lng: 103.606, lat: 30.975, height: 3400, heading: 0, pitch: -36 },
+  thumbView: { lng: 103.606, lat: 30.987, height: 1820, heading: 0, pitch: -32 },
   params: {
     color: { type: 'color', label: '颜色', default: '#ff9a3c' },
     height: { type: 'range', label: '墙高', min: 50, max: 1000, step: 10, default: 300, unit: 'm' },
