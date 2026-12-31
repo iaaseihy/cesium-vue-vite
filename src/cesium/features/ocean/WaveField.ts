@@ -14,6 +14,7 @@ export const TURNS = [0.35, -0.62, 1.13] as const
 
 const BAKE = /* glsl */ `
 uniform vec4 u_waves[${WAVES}];
+uniform int u_count;
 uniform float u_tile;
 uniform float u_foam;
 in vec2 v_textureCoordinates;
@@ -24,6 +25,7 @@ void main() {
   // 先算水平位移再取坡度，波峰变尖、波谷变平。
   vec2 shift = vec2(0.0);
   for (int i = 0; i < ${WAVES}; i++) {
+    if (i >= u_count) break;
     vec4 w = u_waves[i];
     shift += normalize(w.xy) * w.z * sin(dot(w.xy, p) + w.w);
   }
@@ -31,6 +33,7 @@ void main() {
   vec2 slope = vec2(0.0);
   float squeeze = 0.0;
   for (int i = 0; i < ${WAVES}; i++) {
+    if (i >= u_count) break;
     vec4 w = u_waves[i];
     float phase = dot(w.xy, p) + w.w;
     slope -= w.xy * k0 * w.z * sin(phase);
@@ -42,19 +45,19 @@ void main() {
 interface Wave { x: number; y: number; amplitude: number; phase: number; omega: number }
 
 /** 按对数波数均匀取样。每倍频程的坡度方差近似相等，总量取 Cox-Munk 实测公式。 */
-function createWaves(tile: number, windSpeed: number, windAngle: number, seed: number): Wave[] {
+function createWaves(tile: number, windSpeed: number, windAngle: number, seed: number, count: number): Wave[] {
   const random = mulberry32(seed)
   const slopeVariance = (0.003 + 0.00512 * windSpeed) / TILES.length
   const peak = (0.77 * GRAVITY) / Math.max(windSpeed, 1) ** 2
-  return Array.from({ length: WAVES }, (_, i) => {
-    const cycles = 3.2 * (21 / 3.2) ** ((i + random()) / WAVES)
+  return Array.from({ length: count }, (_, i) => {
+    const cycles = 3.2 * (21 / 3.2) ** ((i + random()) / count)
     const spread = (random() + random() + random() - 1.5) * 1.15
     // 波数取整，贴图才能无缝平铺。
     const x = Math.round(Math.cos(windAngle + spread) * cycles), y = Math.round(Math.sin(windAngle + spread) * cycles)
     const k = (Math.hypot(x, y) * 2 * Math.PI) / tile
     if (k === 0) return { x: 1, y: 0, amplitude: 0, phase: 0, omega: 0 }
     const energy = Math.exp(-1.25 * (peak / k) ** 2)
-    return { x, y, amplitude: Math.sqrt((2 * slopeVariance * energy) / WAVES) / k, phase: random() * 2 * Math.PI, omega: Math.sqrt(GRAVITY * k) }
+    return { x, y, amplitude: Math.sqrt((2 * slopeVariance * energy) / count) / k, phase: random() * 2 * Math.PI, omega: Math.sqrt(GRAVITY * k) }
   })
 }
 
@@ -85,15 +88,15 @@ export class WaveField {
       outputTexture: this.textures[i],
       persists: true,
       owner: this,
-      uniformMap: { u_waves: () => this.packed[i], u_tile: () => tile, u_foam: () => this.foam },
+      uniformMap: { u_waves: () => this.packed[i], u_count: () => this.waves[i].length, u_tile: () => tile, u_foam: () => this.foam },
       postExecute: (texture: any) => { texture.generateMipmap(); texture.sampler = mipmapped },
     }))
   }
 
-  setWind(speed: number, direction: number): void {
+  setWind(speed: number, direction: number, count: number): void {
     // 风向是风吹来的方向，波浪朝相反方向传播；贴图 x 朝东、y 朝北。
     const angle = ((270 - direction) * Math.PI) / 180
-    this.waves = TILES.map((tile, i) => createWaves(tile, speed, angle - TURNS[i], 17 + i * 31))
+    this.waves = TILES.map((tile, i) => createWaves(tile, speed, angle - TURNS[i], 17 + i * 31, count))
     // 风速约 5 m/s 以上才出现浪花，越大越多。
     this.foam = 0.385 - 0.011 * Math.min(Math.max(speed - 5, 0), 17) + (speed < 5 ? 1 : 0)
   }

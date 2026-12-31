@@ -17,6 +17,16 @@ void main() {
   vec4 scene = texture(colorTexture, v_textureCoordinates);
   vec2 size = vec2(textureSize(u_clouds, 0));
   vec2 pixel = v_textureCoordinates * size - 0.5;
+  if (u_distant >= 1.0) {
+    vec2 uv = (floor(pixel) + 0.5) / size;
+    vec2 f = fract(pixel);
+    vec2 stepUV = 1.0 / size;
+    vec4 a = mix(texture(u_clouds, uv), texture(u_clouds, uv + vec2(stepUV.x, 0.0)), f.x);
+    vec4 b = mix(texture(u_clouds, uv + vec2(0.0, stepUV.y)), texture(u_clouds, uv + stepUV), f.x);
+    vec4 cloud = mix(a, b, f.y);
+    out_FragColor = vec4(scene.rgb * cloud.a + cloud.rgb, scene.a);
+    return;
+  }
   vec2 corner = floor(pixel + 0.5) - 2.0;
   float here = viewDistance(v_textureCoordinates);
   vec4 sum = vec4(0.0);

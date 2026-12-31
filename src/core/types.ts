@@ -1,3 +1,5 @@
+import type { Quality } from '@/lib/quality'
+
 export type ParamValue = number | string | boolean
 
 export type ParamSpec =
@@ -22,6 +24,7 @@ export interface BaseMeta {
 export interface Reading { label: string; value: string }
 
 export interface FeatureHandle {
+  onQuality?(quality: Quality): void
   /** 参数对象已先被更新；只有需要额外动作（重建几何、改 uniform）时才实现。 */
   onParam?(key: string, value: ParamValue): void
   actions?: Record<string, () => void | Promise<void>>
@@ -33,6 +36,7 @@ export type Setup<C> = (ctx: C, params: Record<string, any>) => FeatureHandle | 
 export interface Stage {
   start(feature: BaseMeta, params: Record<string, ParamValue>, flyDuration: number): Promise<FeatureHandle | undefined>
   stop(): void
+  setQuality(quality: Quality): void
   setVisible(visible: boolean): void
   flyHome(feature: BaseMeta, duration: number): void
   /** 状态栏文字，例如镜头位置。 */

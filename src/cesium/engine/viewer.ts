@@ -17,16 +17,13 @@ export function createGlobe(container: HTMLElement, creditContainer: HTMLElement
     creditContainer,
     baseLayer,
     useBrowserRecommendedResolution: false,
-    msaaSamples: 4,
+    msaaSamples: 1,
     animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
     sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
     selectionIndicator: false, shouldAnimate: false,
   })
   viewer.clock.currentTime = JulianDate.fromIso8601('2026-06-21T03:30:00Z')
-  // 高分屏按原生像素渲染，但不超过 2 倍，否则像素量成倍增加。
-  viewer.resolutionScale = Math.min(1, 2 / window.devicePixelRatio)
   viewer.scene.globe.depthTestAgainstTerrain = true
-  viewer.scene.globe.maximumScreenSpaceError = 1.6
   viewer.scene.postProcessStages.fxaa.enabled = true
   const terrainReady = createWorldTerrainAsync({ requestVertexNormals: true, requestWaterMask: true })
     .then((provider) => { viewer.terrainProvider = provider })

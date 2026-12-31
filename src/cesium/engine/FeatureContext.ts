@@ -54,6 +54,18 @@ export class FeatureContext extends BaseContext {
     return stage
   }
 
+  /** 替换分辨率固定的后处理链。移除时 Cesium 会销毁旧链，退出只需清理当前链。 */
+  postProcessSlot() {
+    let current: PostProcessStageComposite | undefined
+    const clear = () => { if (current) this.scene.postProcessStages.remove(current as unknown as PostProcessStage) }
+    this.onDispose(clear)
+    return (stage: PostProcessStageComposite) => {
+      clear()
+      this.scene.postProcessStages.add(stage)
+      current = stage
+    }
+  }
+
   addImagery(provider: ImageryProvider, index?: number): ImageryLayer {
     const layer = this.viewer.imageryLayers.addImageryProvider(provider, index)
     this.onDispose(() => this.viewer.imageryLayers.remove(layer, true))

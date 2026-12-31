@@ -13,10 +13,6 @@ const meta: FeatureMeta = {
     base: { type: 'range', label: '云底高度', min: 500, max: 8000, step: 100, default: 1800, unit: 'm' },
     thickness: { type: 'range', label: '云层厚度', min: 500, max: 8000, step: 100, default: 3800, unit: 'm' },
     wind: { type: 'range', label: '风速', min: 0, max: 10, step: 0.1, default: 1 },
-    quality: {
-      type: 'select', label: '画质', default: 'medium',
-      options: [{ label: '流畅', value: 'low' }, { label: '标准', value: 'medium' }, { label: '精细', value: 'high' }],
-    },
   },
 }
 

@@ -1,4 +1,5 @@
 import { MathUtils, Vector3, WebGLRenderer } from 'three'
+import { pixelRatio } from '@/lib/quality'
 import { FeatureRunner } from '@/core/FeatureRunner'
 import { loadSetup } from '@/core/registry'
 import type { Reading, Stage } from '@/core/types'
@@ -8,7 +9,6 @@ import type { FeatureMeta } from './types'
 export function createStage(container: HTMLElement, onReport: (readings: Reading[]) => void) {
   /** 全应用唯一的 WebGLRenderer。功能模块不得自行创建。 */
   const renderer = new WebGLRenderer({ antialias: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.setClearColor('#0b0d10')
   container.append(renderer.domElement)
 
@@ -70,6 +70,9 @@ export function createStage(container: HTMLElement, onReport: (readings: Reading
       runner.stop()
       current = flight = undefined
       renderer.clear()
+    },
+    setQuality(quality) {
+      renderer.setPixelRatio(pixelRatio(quality, window.devicePixelRatio))
     },
     setVisible(visible) {
       container.style.visibility = visible ? 'visible' : 'hidden'

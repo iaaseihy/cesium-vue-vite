@@ -1,6 +1,7 @@
 import {
   BlendingState, BoundingSphere, Cartesian2, Cartesian3, Cartesian4, DrawCommand, Matrix4, Pass, PrimitiveType, RenderState, ShaderProgram,
 } from 'cesium'
+import { presets, type Quality } from '@/lib/quality'
 import type { ForestAssets } from './assets'
 import { LOCATIONS, STRIDE, createMeshArray, createQuadArray, packTrees, type Tree } from './instances'
 import { IMPOSTOR_FRAGMENT, IMPOSTOR_VERTEX, SHADOW_FRAGMENT, SHADOW_VERTEX, TREE_FRAGMENT, TREE_VERTEX } from './shaders'
@@ -68,6 +69,13 @@ export class Forest {
     this.shadow = new DrawCommand({ ...quad, shaderProgram: shadow, renderState: blended })
     this.impostor = new DrawCommand({ ...quad, shaderProgram: impostor, renderState: opaque })
     this.disposables = [vertexArray, ...this.levels.flat().map((level) => level.command.vertexArray), solid, impostor, shadow]
+  }
+
+  setQuality(quality: Quality) {
+    const { near, middle } = presets[quality]
+    this.range.x = near
+    this.range.y = middle
+    this.sortedFor.w = NaN
   }
 
   /** 按距离把树分到完整网格和简化网格两组。镜头没动就沿用上一次的结果。 */

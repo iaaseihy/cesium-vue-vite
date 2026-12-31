@@ -1,6 +1,7 @@
 import { Cartesian2, Cartesian3, Color, Material, Matrix4, Transforms } from 'cesium'
 import { beijingTime } from '@/cesium/lib/beijingTime'
 import type { FeatureSetup } from '@/cesium/types'
+import { presets, qualityOf } from '@/lib/quality'
 import { motionTime } from '@/lib/motionTime'
 import { WATER } from './shader'
 import { TILES, TURNS, WaveField } from './WaveField'
@@ -12,7 +13,8 @@ const setup: FeatureSetup = (ctx, params) => {
   const { scene, viewer } = ctx
   const { globe, camera } = scene
   const field = new WaveField((scene as any).context)
-  field.setWind(params.wind, params.direction)
+  const updateWaves = () => field.setWind(params.wind, params.direction, presets[qualityOf(params.quality)].waves)
+  updateWaves()
   const material = new Material({
     translucent: false,
     fabric: {
@@ -64,9 +66,10 @@ const setup: FeatureSetup = (ctx, params) => {
     uniforms.cameraTileB = { x: c[0], y: c[1], z: x, w: y }
   })
   return {
+    onQuality: updateWaves,
     onParam(key, value) {
       if (key === 'speed') time(performance.now(), value as number)
-      if (key === 'wind' || key === 'direction') field.setWind(params.wind, params.direction)
+      if (key === 'wind' || key === 'direction') updateWaves()
       if (key === 'wind') material.uniforms.windSpeed = value
       if (key === 'foam') material.uniforms.foamAmount = value
       if (key === 'opacity') material.uniforms.opacity = value

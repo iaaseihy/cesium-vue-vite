@@ -1,4 +1,5 @@
 import { reactive, ref, shallowRef, type Component } from 'vue'
+import { qualityOf, type Quality } from '@/lib/quality'
 import { features, findFeature, loadPage, type Feature } from '@/core/registry'
 import type { FeatureHandle, ParamValue, Reading, Stage } from '@/core/types'
 
@@ -8,6 +9,7 @@ type StageId = 'cesium' | 'three'
 // 引擎对象必须用 shallowRef 或普通变量：深层代理会拖慢每帧渲染并破坏引擎内部的 === 判断。
 const active = shallowRef<Feature>()
 const page = shallowRef<Component>()
+const quality = ref<Quality>('medium')
 const stage = shallowRef<Stage>()
 const readings = shallowRef<Reading[]>([])
 const params = reactive<Record<string, ParamValue>>({})
@@ -40,6 +42,7 @@ async function show(id: StageId | undefined): Promise<Stage | undefined> {
   if (current !== visit) return undefined
   if (stage.value !== next) {
     stage.value?.setVisible(false)
+    next?.setQuality(quality.value)
     next?.setVisible(true)
     stage.value = next
   }
@@ -70,6 +73,7 @@ async function open(id: string, flyDuration = 1.6): Promise<void> {
       if (current !== visit) return
       page.value = component
     } else {
+      params.quality = quality.value
       const started = await (await show(feature.block))?.start(feature, params, flyDuration)
       if (!started || current !== visit) return
       handle = started
@@ -108,6 +112,15 @@ function flyHome(): void {
 }
 
 function setParam(key: string, value: ParamValue): void {
+  if (key === 'quality') {
+    const next = qualityOf(value)
+    if (next === quality.value) return
+    quality.value = next
+    params.quality = next
+    stage.value?.setQuality(next)
+    handle?.onQuality?.(next)
+    return
+  }
   params[key] = value
   handle?.onParam?.(key, value)
 }
@@ -129,5 +142,5 @@ async function runAction(id: string): Promise<void> {
 }
 
 export function useLab() {
-  return { active, page, stage, readings, params, status, message, running, notice, mount, open, close, home, flyHome, setParam, runAction }
+  return { active, page, quality, stage, readings, params, status, message, running, notice, mount, open, close, home, flyHome, setParam, runAction }
 }

@@ -1,3 +1,4 @@
+import { qualityOf } from '@/lib/quality'
 import type { FeatureSetup } from '@/cesium/types'
 import { beijingTime } from '@/cesium/lib/beijingTime'
 import { drawPolygon } from '@/cesium/tools/drawPolygon'
@@ -29,6 +30,7 @@ const setup: FeatureSetup = async (ctx, params) => {
     removeForest()
     forest = scene.primitives.add(new Forest(context, assets, trees, modelMatrix)) as Forest
     forest.wind = params.wind
+    forest.setQuality(qualityOf(params.quality))
     const share = (names: readonly string[]) => `${formatNumber(trees.filter((tree) => names.includes(SPECIES[tree.species])).length)} 棵`
     ctx.report([
       { label: '树木总数', value: `${formatNumber(trees.length)} 棵` },
@@ -45,6 +47,7 @@ const setup: FeatureSetup = async (ctx, params) => {
   let pending = 0
   ctx.onDispose(() => clearTimeout(pending))
   return {
+    onQuality: (quality) => forest?.setQuality(quality),
     onParam(key, value) {
       if (key === 'hour') { viewer.clock.currentTime = beijingTime(value as number); return }
       if (key === 'wind') { if (forest) forest.wind = value as number; return }

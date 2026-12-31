@@ -3,6 +3,7 @@ import { Cartesian3, Math as CesiumMath, Matrix4 } from 'cesium'
 import { FeatureRunner } from '@/core/FeatureRunner'
 import { loadSetup } from '@/core/registry'
 import type { Reading, Stage } from '@/core/types'
+import { pixelRatio, presets } from '@/lib/quality'
 import { formatHeight } from '@/lib/format'
 import { FeatureContext } from './engine/FeatureContext'
 import { createGlobe, sceneCensus } from './engine/viewer'
@@ -41,6 +42,12 @@ export async function createStage(
       viewer.trackedEntity = undefined
       viewer.camera.cancelFlight()
       viewer.camera.lookAtTransform(Matrix4.IDENTITY)
+    },
+    setQuality(quality) {
+      const { msaa, terrainError } = presets[quality]
+      viewer.resolutionScale = pixelRatio(quality, window.devicePixelRatio) / window.devicePixelRatio
+      viewer.scene.msaaSamples = msaa
+      viewer.scene.globe.maximumScreenSpaceError = terrainError
     },
     setVisible(visible) {
       container.style.visibility = credits.style.visibility = visible ? 'visible' : 'hidden'

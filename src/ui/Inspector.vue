@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLab } from '@/composables/useLab'
+import type { ParamSpec } from '@/core/types'
 import ParamControl from './ParamControl.vue'
 
-const { active, params, readings, status, message, running, flyHome, setParam, runAction } = useLab()
+const qualitySpec: ParamSpec = {
+  type: 'select', label: '画质', default: 'medium',
+  options: [{ label: '低 · 流畅', value: 'low' }, { label: '中 · 标准', value: 'medium' }, { label: '高 · 精细', value: 'high' }],
+}
+const { active, quality, params, readings, status, message, running, flyHome, setParam, runAction } = useLab()
 
-const changed = computed(() => Object.entries(active.value?.params ?? {}).filter(([key, spec]) => params[key] !== spec.default))
+const changed = computed(() => Object.entries({ ...active.value?.params, quality: qualitySpec }).filter(([key, spec]) => params[key] !== spec.default))
 function restore() { for (const [key, spec] of changed.value) setParam(key, spec.default) }
 </script>
 
@@ -16,6 +21,7 @@ function restore() { for (const [key, spec] of changed.value) setParam(key, spec
     <p v-if="status === 'loading'" class="summary" role="status">正在加载…</p>
     <p v-if="message" class="error" role="alert">{{ message }}</p>
     <template v-if="status === 'ready' && active.block !== 'pages'">
+      <ParamControl id="param-quality" :spec="qualitySpec" :value="quality" @change="setParam('quality', $event)" />
       <dl v-if="readings.length">
         <div v-for="item in readings" :key="item.label"><dt>{{ item.label }}</dt><dd class="number">{{ item.value }}</dd></div>
       </dl>

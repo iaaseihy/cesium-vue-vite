@@ -3,12 +3,11 @@ import {
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
 import { beijingTime } from '@/cesium/lib/beijingTime'
+import { presets, qualityOf, type Quality } from '@/lib/quality'
 import { motionTime } from '@/lib/motionTime'
 import { COMPOSITE } from './composite'
 import { MARCH } from './march'
 import { loadCloudTextures } from './textures'
-
-const STEPS: Record<string, number> = { low: 40, medium: 64, high: 104 }
 
 const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(Math.max((value - from) / (to - from), 0), 1)
@@ -40,38 +39,45 @@ const setup: FeatureSetup = async (ctx, params) => {
   ctx.set(base, 'saturation', 0.72)
   ctx.set(base, 'contrast', 1.14)
   const time = motionTime(performance.now(), params.wind)
-  const march = new PostProcessStage({
-    name: 'lab_clouds_march',
-    fragmentShader: MARCH,
-    textureScale: 0.5,
-    uniforms: {
-      u_noise: () => textures.noise,
-      u_cover: () => textures.cover,
-      u_invRadiiBase: () => inverseRadii(params.base),
-      u_invRadiiTop: () => inverseRadii(top()),
-      u_invRadiiCirrus: () => inverseRadii(cirrus()),
-      u_shellC: () => new Cartesian3(shellC(params.base), shellC(top()), shellC(cirrus())),
-      u_distant: distant,
-      u_thickness: () => params.thickness,
-      u_coverage: () => params.coverage,
-      u_density: () => params.density,
-      u_time: () => time(performance.now()),
-      // 太空里云层只有几个像素厚，用不着满步数。
-      u_steps: () => Math.round(STEPS[params.quality] * (1 - 0.55 * distant())),
-      u_pixelAngle: () => (2 * Math.tan((scene.camera.frustum as PerspectiveFrustum).fovy! / 2)) / (scene.drawingBufferHeight * 0.5),
-      u_cameraHeight: () => scene.camera.positionCartographic.height,
-    },
-  })
-  const composite = new PostProcessStage({
-    name: 'lab_clouds_composite',
-    fragmentShader: COMPOSITE,
-    sampleMode: PostProcessStageSampleMode.LINEAR,
-    uniforms: { u_clouds: march.name, u_distant: distant },
-  })
-  ctx.addPostProcess(new PostProcessStageComposite({
-    name: 'lab_clouds', stages: [march, composite], inputPreviousStageTexture: false,
-  }))
+  function createPass(quality: Quality) {
+    const { steps, scale } = presets[quality]
+    const march = new PostProcessStage({
+      name: 'lab_clouds_march',
+      fragmentShader: MARCH,
+      textureScale: scale,
+      uniforms: {
+        u_noise: () => textures.noise,
+        u_cover: () => textures.cover,
+        u_invRadiiBase: () => inverseRadii(params.base),
+        u_invRadiiTop: () => inverseRadii(top()),
+        u_invRadiiCirrus: () => inverseRadii(cirrus()),
+        u_shellC: () => new Cartesian3(shellC(params.base), shellC(top()), shellC(cirrus())),
+        u_distant: distant,
+        u_thickness: () => params.thickness,
+        u_coverage: () => params.coverage,
+        u_density: () => params.density,
+        u_time: () => time(performance.now()),
+        // 太空里云层只有几个像素厚，用不着满步数。
+        u_steps: () => Math.round(steps * (1 - 0.55 * distant())),
+        u_pixelAngle: () => (2 * Math.tan((scene.camera.frustum as PerspectiveFrustum).fovy! / 2)) / (scene.drawingBufferHeight * scale),
+        u_cameraHeight: () => scene.camera.positionCartographic.height,
+      },
+    })
+    const composite = new PostProcessStage({
+      name: 'lab_clouds_composite',
+      fragmentShader: COMPOSITE,
+      sampleMode: PostProcessStageSampleMode.LINEAR,
+      uniforms: { u_clouds: march.name, u_distant: distant },
+    })
+    return new PostProcessStageComposite({
+      name: 'lab_clouds', stages: [march, composite], inputPreviousStageTexture: false,
+    })
+  }
+  const replace = ctx.postProcessSlot()
+  const onQuality = (quality: Quality) => replace(createPass(quality))
+  onQuality(qualityOf(params.quality))
   return {
+    onQuality,
     onParam(key, value) {
       if (key === 'wind') time(performance.now(), value as number)
       if (key === 'hour') ctx.viewer.clock.currentTime = beijingTime(value as number)

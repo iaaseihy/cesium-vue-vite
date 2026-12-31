@@ -6,10 +6,15 @@ const { stage, notice } = useLab()
 const text = ref('')
 const fps = ref(0)
 let previous = 0
+let lastTime = performance.now()
+let lastStage = stage.value
 
 const timer = window.setInterval(() => {
   const frames = stage.value?.frames() ?? 0
-  fps.value = Math.max(0, frames - previous) * 2
+  const now = performance.now()
+  fps.value = stage.value === lastStage ? Math.round((frames - previous) * 1000 / (now - lastTime)) : 0
+  lastTime = now
+  lastStage = stage.value
   previous = frames
   text.value = stage.value?.describe() ?? ''
 }, 500)
