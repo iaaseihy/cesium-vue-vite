@@ -6,11 +6,14 @@ uniform sampler2D u_clouds;
 uniform float u_distant;
 in vec2 v_textureCoordinates;
 
+// 比这更远的地面和天空视为同一深度，滤波能跨过地平线，不会留下一道碎线。
+const float FARTHEST = 8.0e4;
+
 float viewDistance(vec2 uv) {
   float depth = czm_unpackDepth(texture(depthTexture, uv));
-  if (depth <= 0.0 || depth >= 1.0) return 1e8;
+  if (depth <= 0.0 || depth >= 1.0) return FARTHEST;
   vec4 eye = czm_windowToEyeCoordinates(uv * czm_viewport.zw, depth);
-  return -eye.z / eye.w;
+  return min(-eye.z / eye.w, FARTHEST);
 }
 
 void main() {
