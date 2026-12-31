@@ -10,8 +10,8 @@ const COLUMNS = 16
 
 /** 顺序就是树种编号。middle 为中景网格保留的枝条级别和叶片抽稀倍数。 */
 const SPECIES = [
-  { id: 'spruce', preset: 'Pine Medium', seed: 13977, height: 21, leaf: 'pine', bark: 'pine', tint: [0.80, 0.98, 0.84], middle: [0, 5] },
-  { id: 'pine', preset: 'Pine Large', seed: 4021, height: 26, leaf: 'pine', bark: 'pine', tint: [0.92, 1.0, 0.74], middle: [0, 5] },
+  { id: 'spruce', preset: 'Pine Medium', seed: 13977, height: 21, leaf: 'pine', bark: 'pine', tint: [0.80, 0.98, 0.84], middle: [0, 2] },
+  { id: 'pine', preset: 'Pine Large', seed: 4021, height: 26, leaf: 'pine', bark: 'pine', tint: [0.92, 1.0, 0.74], middle: [0, 2] },
   { id: 'oak', preset: 'Oak Medium', seed: 35729, height: 15, leaf: 'oak', bark: 'oak', tint: [0.86, 0.98, 0.72], middle: [1, 4] },
   { id: 'ash', preset: 'Ash Medium', seed: 36330, height: 18, leaf: 'ash', bark: 'oak', tint: [0.92, 1.0, 0.80], middle: [1, 4] },
   { id: 'birch', preset: 'Aspen Medium', seed: 24601, height: 17, leaf: 'aspen', bark: 'birch', tint: [1.0, 1.0, 0.70], middle: [1, 3] },
