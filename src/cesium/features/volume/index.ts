@@ -4,10 +4,12 @@ import {
   TextureMinificationFilter, Transforms, VertexArray, VertexFormat,
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
+import { presets, qualityOf } from '@/lib/quality'
 import { createDemoField } from './field'
 
 const CENTER = { lng: 103.62, lat: 30.99, height: 2600 }
 const EXTENT = new Cartesian3(9000, 9000, 3600)
+const MAX_STEPS = 416
 
 const VERTEX = /* glsl */ `
 in vec3 position;
@@ -55,7 +57,7 @@ void main() {
   float dt = 1.7320508 / u_steps;
   float t = t0 + dt * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   vec4 sum = vec4(0.0);
-  for (int i = 0; i < 256; i++) {
+  for (int i = 0; i < ${MAX_STEPS}; i++) {
     if (t >= t1 || sum.a > 0.98) break;
     vec3 p = origin + dir * t;
     float v = field(p);
@@ -105,7 +107,7 @@ const setup: FeatureSetup = (ctx, params) => {
       u_threshold: () => params.threshold,
       u_opacity: () => params.opacity,
       u_top: () => params.top,
-      u_steps: () => params.steps,
+      u_steps: () => Math.min(params.steps * presets[qualityOf(params.quality)].volume, MAX_STEPS),
       u_surface: () => params.mode === 'surface',
     },
   })

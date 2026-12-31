@@ -32,9 +32,19 @@ try {
       if (!scene.globe.tilesLoaded) throw new Error('地形或影像仍未加载完成')
       await wait(3000)
       const start = performance.now(), first = stage.frames()
+      // 平均帧率会盖住偶发卡顿，另记每帧间隔的第 95 百分位。
+      const gaps = []
+      let last = start
+      const stop = scene.postRender.addEventListener(() => {
+        const now = performance.now()
+        gaps.push(now - last)
+        last = now
+      })
       await wait(15000)
+      stop()
       const fps = (stage.frames() - first) * 1000 / (performance.now() - start)
-      return { gpu, buffer: `${canvas.width}×${canvas.height}`, fps: Number(fps.toFixed(1)) }
+      const p95 = gaps.sort((a, b) => a - b)[Math.floor(gaps.length * 0.95)]
+      return { gpu, buffer: `${canvas.width}×${canvas.height}`, fps: Number(fps.toFixed(1)), p95: Number(p95.toFixed(1)) }
     }, { id, quality })
     console.log(JSON.stringify({ id, quality, ...result }))
     if (result.fps < 55 || (quality === 'medium' && result.buffer !== '1920×1080')) process.exitCode = 1
