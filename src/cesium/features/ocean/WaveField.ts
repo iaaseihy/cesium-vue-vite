@@ -98,7 +98,7 @@ export class WaveField {
     const angle = ((270 - direction) * Math.PI) / 180
     this.waves = TILES.map((tile, i) => createWaves(tile, speed, angle - TURNS[i], 17 + i * 31, count))
     // 风速约 5 m/s 以上才出现浪花，越大越多。
-    this.foam = 0.385 - 0.011 * Math.min(Math.max(speed - 5, 0), 17) + (speed < 5 ? 1 : 0)
+    this.foam = 0.385 - 0.018 * Math.min(Math.max(speed - 5, 0), 17) + (speed < 5 ? 1 : 0)
   }
 
   update(frameState: any): void {

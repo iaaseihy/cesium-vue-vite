@@ -69,7 +69,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   vec2 fine = near > 0.0 ? TURN_C * (textureGrad(ripple, fineUV, fineDx, fineDy).xy * FINEST) / FINEST_SIZE * near : vec2(0.0);
   float span = max(footprint, dist / 1100.0);
   float visibleA = 1.0 - smoothstep(3.5, 19.0, span);
-  float visibleB = 1.0 - smoothstep(0.65, 3.4, span);
+  float visibleB = 1.0 - smoothstep(0.30, 1.9, span);
   float visibleC = 1.0 - smoothstep(0.12, 0.75, span);
   vec2 slopeA = TURN_A * a.xy * visibleA;
   vec2 slopeB = TURN_B * b.xy * visibleB;
@@ -133,7 +133,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) * visibleC / (ripples * 4.0), 0.0, 1.0);
   float clump = smoothstep(0.35, 0.75, grain);
   float breaking = clamp(b.w * (0.75 + 0.5 * a.w) + a.w * 0.12, 0.0, 1.0);
-  float whitecap = smoothstep(grain * 0.55 + 0.38, grain * 0.55 + 0.56, breaking);
+  float whitecap = smoothstep(grain * 0.55 + 0.26, grain * 0.55 + 0.46, breaking);
   float residue = smoothstep(grain * 0.5 + 0.12, grain * 0.5 + 0.55, breaking) * web * 0.5;
   // 破浪背面留下一道随细波游动的泡沫带，远处只保留平均覆盖率。
   float trail = smoothstep(0.07, 0.36, b.w + a.w * 0.18) * (1.0 - smoothstep(0.42, 0.72, b.w));
@@ -146,11 +146,16 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   // 拍岸的白浪：贴着岸线的一窄条，随浪起伏进退。
   float surge = (slopeA.x + slopeB.x + slopeB.y) * 1.3 + (gust - 1.0) * 0.12;
   float front = mask + surge * 0.52 + 0.075 * tide;
-  float surf = smoothstep(0.15, 0.38, front) * (1.0 - smoothstep(0.52, 0.93, front));
-  surf += (1.0 - smoothstep(0.02, 0.15, abs(front - 0.69))) * web * 0.65;
+  float surf = smoothstep(0.12, 0.26, front) * (1.0 - smoothstep(0.34, 0.62, front));
+  surf += (1.0 - smoothstep(0.02, 0.15, abs(front - 0.55))) * web * 0.40;
   surf *= 1.0 - smoothstep(0.90, 1.0, mask);
   foam = clamp(max(foam, surf * mix(0.45, 1.0, clump) * min(foamAmount, 1.0) * 0.6), 0.0, 1.0);
   color = mix(color, vec3(0.86, 0.90, 0.92) * mix(0.05, 0.95, day), foam);
+
+  // 贴近海平线的海面融进天边的亮带，不留硬边。高空看时海平线很远，不需要。
+  float grazing = 1.0 - smoothstep(0.0, 0.035, dot(up, view));
+  float horizon = grazing * smoothstep(3000.0, 30000.0, dist) * (1.0 - smoothstep(8.0e4, 4.0e5, dist));
+  color = mix(color, skyColor(0.02, sunElevation, pow(max(dot(normalize(-view + up * dot(view, up)), flatSun), 0.0), 3.0)), horizon * 0.65);
 
   // 地球光照会在材质之后再乘一次，这里先除掉，否则反光发灰。
   float lambert = max(dot(materialInput.normalEC, czm_lightDirectionEC), 0.0);
