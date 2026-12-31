@@ -1,6 +1,6 @@
 # 任务清单
 
-每个任务是一份完整的提示词，放在 `prompts/` 下，可以单独复制给 DeepSeek。T01（换成新工程）已经完成。
+从 T02 起，每个任务的完整提示词都在 `prompts/` 下，可以单独复制给 DeepSeek。进度以[执行顺序](#执行顺序)为准。
 
 ## 怎么用
 
@@ -32,12 +32,13 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 
 | 编号 | 任务 | 状态 |
 |---|---|---|
-| T22 | [自动植被收尾](prompts/T22-forest.md) | 已完成 |
-| T20 | [体积云打磨](prompts/T20-clouds.md) | 已完成 |
-| T21 | [全球水体打磨](prompts/T21-ocean.md) | 已完成 |
-| T35 | [界面重做](prompts/T35-ui.md) | 已完成 |
-| T36 | [功能缩略图](prompts/T36-thumbs.md) | 已完成 |
-| T17 | [全球风场](prompts/T17-wind.md) | 已完成 |
+| T01 | 换成新工程 · `7a6345e` | 已完成 |
+| T22 | [自动植被收尾](prompts/T22-forest.md) · [验收](#自然环境验收) | 已完成 |
+| T20 | [体积云打磨](prompts/T20-clouds.md) · [验收](#自然环境验收) | 已完成 |
+| T21 | [全球水体打磨](prompts/T21-ocean.md) · [验收](#自然环境验收) | 已完成 |
+| T35 | [界面重做](prompts/T35-ui.md) · [布局与画质](#界面与画质) | 已完成 |
+| T36 | [功能缩略图](prompts/T36-thumbs.md) · [加载态](#界面与画质) | 已完成 |
+| T17 | [全球风场](prompts/T17-wind.md) · `a203ca7` | 已完成 |
 | T02 | [建筑分层设色](prompts/T02-building-style.md) | 未开始 |
 | T03 | [底图风格](prompts/T03-basemap.md) | 未开始 |
 | T04 | [热力图](prompts/T04-heatmap.md) | 未开始 |
@@ -105,6 +106,22 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T22 | [自动植被](prompts/T22-forest.md) | `forest` | 无 |
 | T23 | [模型压平](prompts/T23-flatten.md) | `flatten` | 无 |
 | T24 | [体渲染](prompts/T24-volume.md) | `volume` | 无 |
+
+### 自然环境验收
+
+状态列记录实现进度。以下是人工看图和操作时的验收标准，不以冒烟通过代替观感判断。
+
+- **T20 体积云**（`6558620`）：[五个机位·前](screenshots/polish/clouds/before) / [后](screenshots/polish/clouds/after)。从太空、云顶到云中、云下，云量应连续；云顶有高低差，云边有大小两级卷曲，无均匀颗粒。云下可辨自阴影、透光和独立云块。日落时检查明暗层次；调风速时云缓慢演化且不跳位。
+- **T21 全球水体**（`25be84b`）：[七个机位·前](screenshots/polish/ocean/before) / [后](screenshots/polish/ocean/after)。28 米近景检查细波滚动，反光带保留波纹、减少纯白。220 米和 5,000 米检查无重复条纹；岸线泡沫有进退、无硬边，大风时浪峰有碎泡。将时间流速设为 0 再恢复，波面应连续。
+- **T22 自动植被**（`2427df3`、`d5cd1e4`）：[起始](screenshots/polish/tasks/forest/start.jpg)林地与周边山体亮度接近，[中景](screenshots/polish/tasks/forest/middle.jpg)能分辨针叶和阔叶，[近景](screenshots/polish/tasks/forest/near.jpg)能看清枝叶。拉远时三级细节平滑切换。默认混交林三类数量均应大于零；本次松和云杉 4,987、阔叶 13,336、灌木 3,492，共 21,815 棵。
+
+复拍：先运行 `npm run dev`，再执行 `node scripts/shot.mjs clouds docs/upgrade/shots/clouds.json`。水体和植被把两处 `clouds` 分别替换成 `ocean`、`forest`。原图输出到 `.smoke/`。
+
+### 界面与画质
+
+- **T35/T36**（`268e997`、`6deff37`、`c17a429`）：[桌面前后对比](screenshots/polish/ui) · [移动端前后对比](screenshots/polish/ui-mobile)。标题、正文、辅助文字分别为 20、14、12 px，按 8 px 栅格对齐。缩略图加载和失败时保留 72×40 占位。390×844 下列表和面板可独立滚动，状态栏不盖住版权。
+- **三档画质**（`ea58c2d`）：[调整前](screenshots/polish/quality/before/standard.jpg) · [低](screenshots/polish/quality/after/low.jpg) / [中](screenshots/polish/quality/after/standard.jpg) / [高](screenshots/polish/quality/after/high.jpg)。切档不重置镜头，Cesium、Three.js 切换保留选择。中档按原生 1920×1080 验收，不能用低档降分辨率代替。
+- **性能复测**：`npm run build && node scripts/perf.mjs medium clouds ocean forest`。使用硬件加速的前台 Chrome，起始视角等瓦片加载后各采样 15 秒，目标为各场景平均 ≥55 fps。本机 Apple M5（Metal）分别为 59.9、60.0、60.0 fps；其他中端显卡需在目标机复测。对比历史版本时使用同一硬件、浏览器模式和机位，核对云层帧率无回退。`shot.mjs` 的软件渲染帧率不作依据。
 
 ## 第四组：Three.js
 
