@@ -38,7 +38,7 @@ export async function groundWalk(ctx: FeatureContext, params: Record<string, any
   scene.canvas.addEventListener('pointermove', e => {
     if (!(e.buttons & 1)) return
     pose.heading += e.movementX * 0.004
-    pose.pitch = CesiumMath.clamp(pose.pitch - e.movementY * 0.004, -1.1, 0.9)
+    pose.pitch = CesiumMath.clamp(pose.pitch - e.movementY * 0.004, params.range ? -0.25 : -1.1, params.range ? 0.15 : 0.9)
   }, { signal })
   let travelled = 0, last = performance.now(), lastReport = 0
   let update: ((point: Cartesian3, moving: boolean) => void) | undefined
@@ -64,6 +64,7 @@ export async function groundWalk(ctx: FeatureContext, params: Record<string, any
       lastReport = now
       const boundary = Math.max(Math.abs(pose.east), Math.abs(pose.north)) >= limit
       ctx.report([{ label: '步行距离', value: `${travelled.toFixed(1)} m` },
+        ...(params.renderer ? [{ label: '角色渲染', value: params.renderer }] : []),
         { label: '方位', value: `${CesiumMath.toDegrees(CesiumMath.zeroToTwoPi(pose.heading)).toFixed(0)}°` },
         { label: '当前位置', value: boundary ? '到达边界，请转向' : `东 ${pose.east.toFixed(0)} / 北 ${pose.north.toFixed(0)} m` }])
     }
