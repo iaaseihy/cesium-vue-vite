@@ -41,11 +41,13 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T17 | [全球风场](prompts/T17-wind.md) · `a203ca7` | 已完成 |
 | T02 | [建筑分层设色](prompts/T02-building-style.md) | 未开始 |
 | T03 | [底图风格](prompts/T03-basemap.md) | 未开始 |
-| T04 | [热力图](prompts/T04-heatmap.md) | 未开始 |
+| T04 | [3D 热力图](prompts/T04-heatmap.md) · `d4e5a28` · 本轮改为贴地热力柱，不做平面贴图 | 已完成 |
 | T05 | [道路流光](prompts/T05-road-flow.md) | 未开始 |
 | T06 | [区域遮罩](prompts/T06-region-mask.md) | 未开始 |
-| T07 | [测量](prompts/T07-measure.md) | 未开始 |
-| T08 | [淹没分析](prompts/T08-flood.md) | 未开始 |
+| T07 | [测量](prompts/T07-measure.md) · `645ed86` | 已完成 |
+| T08 | [淹没分析](prompts/T08-flood.md) · `d3ef183` | 已完成 |
+| T37 | [城市泛光](REVIEW.md#本轮新增功能) · `unreal-bloom` · `45ad1eb` | 已完成 |
+| T38 | [气象雷达回波](RESEARCH.md) · `radar` · `929b18f` | 已完成 |
 | T09 | [可视域](prompts/T09-viewshed.md) | 未开始 |
 | T10 | [经纬网和 WMS 图层](prompts/T10-graticule.md) | 未开始 |
 | T11 | [漫游](prompts/T11-roam.md) | 未开始 |
@@ -68,6 +70,16 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T32 | [扫码](prompts/T32-qrcode.md) | 未开始 |
 | T33 | [闸坝](prompts/T33-dam-twin.md) | 未开始 |
 | T34 | [删除旧代码](prompts/T34-cleanup.md) | 未开始 |
+
+## 本轮移植边界
+
+2026-12-31 · [五项实拍、路径和验证结果](REVIEW.md#本轮新增功能) · [外部项目调研](RESEARCH.md)。T04 按新要求实现 3D 柱体，不包含旧提示词中的平面模式；T37 独立演示泛光，不替代 T02 的拾取和设色任务。T38 为合成数据，未接入在线观测。
+
+旧功能按优先级做到 `measure`、`subMerged`（`flood`）、`unrealBloom`（`unreal-bloom`）为止。下一项为 `classification`：
+
+- 待移植：单体化与分层、`edgeStage` 描边高亮、`dam` 开闸放水、`fppRoaming` 第一人称漫游、`wmsLayer`、`label`、`markGrid`、`trackMatte` 和 `rocketLaunch`。
+- 未另建同名功能：`dynamicCircle`、`modelClip`、`texture3D`、`trailLineFlyPath` 已有相近入口 `ripple`、`clip`、`volume`、`arc-lines`，本轮不计为新增或完整对等移植。
+- 外部项目选做雷达；数字城市交通数据叠加、角色贴地漫游未实施。微信文章原文链接待补。
 
 ## 第一组：迁移旧功能
 
