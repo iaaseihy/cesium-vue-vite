@@ -1,5 +1,14 @@
 # 新功能选型 · 2026-12-31
 
+第二批已落地的实现与选型有以下区别，实测见[验收表](REVIEW.md#第二批新增功能)：
+
+| 来源方向 | 实际实现 | 不包含 |
+|---|---|---|
+| Melbourne Now 交通层 | `city-transit` 用武汉旧工程的历史数据，`scripts/prepare-transit.mjs` 只导出线路、时间和纠偏坐标。 | 墨尔本模型、实时交通 API |
+| GISBuddy 林间漫游 | `walker/hiker.ts` 使用独立 WebGPU 绘制层和原创角色，复用 Cesium 视图、投影及 `groundWalk.ts` 的地形采样。无适配器时使用 Xbot。 | 原作者的完整河谷场景、跨画布深度互遮 |
+| Mind3D 水流 | `fluid/shaders.ts` 根据相邻四格水面高差计算通量，每条边最多输出本格水深的 24%，双缓冲迭代。 | 实测入流、速度场标定及工程水动力预测 |
+| GitHub 空间分析示例 | `sightline.ts` 使用 ECEF 弦和采样剖面求首个遮挡及净空。 | 建筑遮挡和整片扇形可视域 |
+
 ## 1. GPM DPR 降水体（本轮选用）
 
 - **已读**：[项目说明](https://github.com/satoshi7190/gpm-dpr-3d/blob/HEAD/README.md)、[场景组织](https://github.com/satoshi7190/gpm-dpr-3d/blob/HEAD/app/README.md)、[轨道数据转换](https://github.com/satoshi7190/gpm-dpr-3d/blob/HEAD/python/scripts/gpm_orbit_to_voxels.py)。转换器把扫描线、波束、高度门投到规则网格，Zarr 维度为 `[tile, height, latitude, longitude]`；每块内经度最快，原始值为小端 float32，缺测为 -1。分辨率、范围和时次另存，降水率 `precipRate` 与反射率 `zFactorFinal` 不能混用。

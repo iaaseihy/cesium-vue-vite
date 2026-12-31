@@ -1,6 +1,28 @@
 # 功能验收
 
-## 本轮新增功能
+## 第二批新增功能
+
+在项目根目录执行 `npm run dev`，将下表路径接在开发站地址后。功能名链接到 1280×720 实拍，另有[截图总览](screenshots/feature-gallery.webp)和[资料出处及复用边界](RESEARCH.md)。画面依赖 Cesium 地形、OSM 建筑或 WMS 时，请等待瓦片加载。缩略图均为 288×160 WebP。
+
+| 功能与实拍 | 路径 | 提交 | 验收操作与边界 |
+|---|---|---|---|
+| [建筑单体化](screenshots/classification.jpg) | `/#/f/classification` | `e38550f` | 纽约一世贸。瓦片就绪后实测点击第 13 层，读数从第 10 层变为第 13 层。支持悬停、整栋及重画。分段高度为示意，不是实际楼层档案。 |
+| [建筑描边](screenshots/edge-stage.jpg) | `/#/f/edge-stage` | `8e295e9` | 选中 Four World Trade Center，显示估高 310 m；点击空处还原街区轮廓。 |
+| [水坝开闸](screenshots/dam.jpg) | `/#/f/dam` | `e0be913` | 八扇闸门按表孔、底孔分组，开度控制闸门和粒子流。实测关闸后状态从泄洪中变为已关闭。上下游按简化平衡关系变化。 |
+| [第一人称漫游](screenshots/fpp-roaming.jpg) | `/#/f/fpp-roaming` | `1a162b2` | 按 W 前进，拖动转向。实测 0 → 11.8 m → 回到起点 0 m。行走区宽 352 m。 |
+| [WMS 地图](screenshots/wms.jpg) | `/#/f/wms` | `04144b6` | 公开 terrestris 服务返回 PNG；实测切换 TOPO-WMS 与 OSM-WMS。支持透明度、卷帘比较，需联网。 |
+| [地图标注](screenshots/label.jpg) | `/#/f/label` | `d1c7c74` | 输入中文名称后点图添加，再删除选中项；实测标注数 5 → 6 → 5。可改名、调色和自动避让。退出不保存。 |
+| [经纬网格](screenshots/graticule.jpg) | `/#/f/graticule` | `369a75c` | 缩放时按可见角跨度分级，移动鼠标显示坐标；日期变更线与南北纬格式有单测。 |
+| [区域遮罩](screenshots/region-mask.jpg) | `/#/f/region-mask` | `c04115a` | 江苏省三段外环镂空，可反转、换色、重画。外框为东经 90°–145°、北纬 10°–55°。 |
+| [火箭发射](screenshots/rocket.jpg) | `/#/f/rocket` | `e6cc88b` | 实测将时间依次拖到 17、29、41、0 秒，进入助推器分离、整流罩打开、级间分离和待发射，并可重新点火。不是物理轨道仿真。 |
+| [武汉公交](screenshots/city-transit.jpg) | `/#/f/city-transit` | `d0abcd8` | 18 条 2017-08-01 历史轨迹、4,210 个点，白模、线路和车辆可切换或跟随。实测 07:24 有 18 辆在途。`node --experimental-strip-types scripts/prepare-transit.mjs` 可重建数据。 |
+| [青城山林间漫游](screenshots/walker.jpg) | `/#/f/walker` | `d68ce3f` | 本机 Chromium Metal 下实测 WebGPU 原创角色行走 5.9 m 并归零；无适配器的 SwiftShader 下 Xbot 行走 4.0 m 并归零。WebGPU 共享相机投影，不共享 Cesium 深度缓冲。 |
+| [山谷水流推演](screenshots/fluid.jpg) | `/#/f/fluid` | `078c1d4` | 128×128 真实高程格网，移动水源后高程 837.8 → 871.4 m。清空后水色像素消失，再点选重新出水。与静态淹没分析不同，按相邻格水面高差推演。 |
+| [两点通视](screenshots/sightline.jpg) | `/#/f/sightline` | `580001f` | 默认观测高 15 m 时，实测约 691.6 m 处受阻；抬至 150 m 后通视。重选两点后视线长约 1,200.5 m。只计地形，精度受采样间隔限制。 |
+
+第二批完整检查：`npm run check` 退出码 0。类型检查、18 个测试文件共 51 个用例、生产构建、34/34 功能冒烟（含参数极值和退出清理）、圈选、跨块切换与演示登录注册均通过。另用原生 Metal 和软件渲染验证角色路径，未做帧率基准。
+
+## 第一批新增功能
 
 2026-12-31 · `upgrade`。运行 `npm run dev` 后，在开发站地址后加表中路径。截图为 Playwright Chromium 软件渲染实拍（1280×720），每个功能另有 288×160 WebP 列表缩略图。
 
@@ -12,7 +34,7 @@
 | [城市泛光](screenshots/unreal-bloom.jpg) | `/#/f/unreal-bloom` | `45ad1eb` | 亮度提取、双向模糊、叠回原图。中央区域平均 RGB 分量从关闭时约 57.7 增至开启时约 75.1（0–255）；仅看光晕且强度为零时接近黑色。不是拾取描边。 |
 | [气象雷达回波](screenshots/radar.jpg) | `/#/f/radar` | `929b18f` | 合成反射率场，非实时或历史观测。128×96×64 体素，三维纹理与光线步进；17→54 dBZ 时仅保留强核心，剖切至 2 km 时上层被截去。见[选型与数据约定](RESEARCH.md)。 |
 
-`npm run check` 退出码为 0：类型检查、12 个测试文件共 42 个用例、构建、21/21 功能冒烟（含参数极值与退出清理）、圈选、跨块切换和演示登录注册均通过。共用渲染器的原 `volume` 已回归。未在独立显卡上测帧率。旧功能移植到第 3 项为止，剩余范围见[任务清单](TASKS.md#本轮移植边界)。
+`npm run check` 退出码为 0：类型检查、12 个测试文件共 42 个用例、构建、21/21 功能冒烟（含参数极值与退出清理）、圈选、跨块切换和演示登录注册均通过。共用渲染器的原 `volume` 已回归。未在独立显卡上测帧率。第一批旧功能移植到第 3 项，后续进度见[任务清单](TASKS.md#本轮移植边界)。
 
 ## 历史评审（Opus 5.6）
 

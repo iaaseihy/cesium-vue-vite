@@ -43,18 +43,24 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T03 | [底图风格](prompts/T03-basemap.md) | 未开始 |
 | T04 | [3D 热力图](prompts/T04-heatmap.md) · `d4e5a28` · 本轮改为贴地热力柱，不做平面贴图 | 已完成 |
 | T05 | [道路流光](prompts/T05-road-flow.md) | 未开始 |
-| T06 | [区域遮罩](prompts/T06-region-mask.md) | 未开始 |
+| T06 | [区域遮罩](prompts/T06-region-mask.md) · `c04115a` | 已完成 |
 | T07 | [测量](prompts/T07-measure.md) · `645ed86` | 已完成 |
 | T08 | [淹没分析](prompts/T08-flood.md) · `d3ef183` | 已完成 |
-| T37 | [城市泛光](REVIEW.md#本轮新增功能) · `unreal-bloom` · `45ad1eb` | 已完成 |
+| T37 | [城市泛光](REVIEW.md#第一批新增功能) · `unreal-bloom` · `45ad1eb` | 已完成 |
 | T38 | [气象雷达回波](RESEARCH.md) · `radar` · `929b18f` | 已完成 |
-| T09 | [可视域](prompts/T09-viewshed.md) | 未开始 |
-| T10 | [经纬网和 WMS 图层](prompts/T10-graticule.md) | 未开始 |
-| T11 | [漫游](prompts/T11-roam.md) | 未开始 |
-| T12 | [公交回放](prompts/T12-bus-replay.md) | 未开始 |
-| T13 | [火箭发射](prompts/T13-rocket.md) | 未开始 |
+| T39 | 楼栋轮廓与拾取描边 · `edge-stage` · `8e295e9` | 已完成 |
+| T40 | 贴地第一人称漫游 · `fpp-roaming` · `1a162b2` | 已完成 |
+| T41 | 标注编辑与避让 · `label` · `d1c7c74` | 已完成 |
+| T42 | [WebGPU 林间漫游](RESEARCH.md) · `walker` · `d68ce3f` | 已完成 |
+| T43 | [山谷水流推演](RESEARCH.md) · `fluid` · `078c1d4` | 已完成 |
+| T44 | 两点地形通视 · `sightline` · `580001f` | 已完成 |
+| T09 | [扇形可视域](prompts/T09-viewshed.md) | 未开始 |
+| T10 | [经纬网和 WMS 图层](prompts/T10-graticule.md) · `369a75c`、`04144b6` | 已完成 |
+| T11 | [车辆沿路线漫游](prompts/T11-roam.md) · 不同于 T40 的自由行走 | 未开始 |
+| T12 | [公交回放](prompts/T12-bus-replay.md) · 武汉白模城市版 `d0abcd8` | 已完成 |
+| T13 | [火箭发射](prompts/T13-rocket.md) · `e6cc88b` | 已完成 |
 | T14 | [楼层拆解](prompts/T14-floor-explode.md) | 未开始 |
-| T15 | [楼层单体化](prompts/T15-floor-pick.md) | 未开始 |
+| T15 | [楼层单体化](prompts/T15-floor-pick.md) · `e38550f` | 已完成 |
 | T16 | [天气](prompts/T16-weather.md) | 未开始 |
 | T18 | [日照阴影](prompts/T18-sunlight.md) | 未开始 |
 | T19 | [矢量瓦片](prompts/T19-vector-tiles.md) | 未开始 |
@@ -68,18 +74,17 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T30 | [立体热力曲面](prompts/T30-heat-surface.md) | 未开始 |
 | T31 | [数据大屏](prompts/T31-dashboard.md) | 未开始 |
 | T32 | [扫码](prompts/T32-qrcode.md) | 未开始 |
-| T33 | [闸坝](prompts/T33-dam-twin.md) | 未开始 |
+| T33 | [闸坝](prompts/T33-dam-twin.md) · `e0be913` · 本轮为本地模型开闸演示，不含外部 DEM 接口 | 已完成 |
 | T34 | [删除旧代码](prompts/T34-cleanup.md) | 未开始 |
 
 ## 本轮移植边界
 
-2026-12-31 · [五项实拍、路径和验证结果](REVIEW.md#本轮新增功能) · [外部项目调研](RESEARCH.md)。T04 按新要求实现 3D 柱体，不包含旧提示词中的平面模式；T37 独立演示泛光，不替代 T02 的拾取和设色任务。T38 为合成数据，未接入在线观测。
+[第二批 13 项实拍和操作验证](REVIEW.md#第二批新增功能) · [第一批 5 项](REVIEW.md#第一批新增功能) · [外部项目选型](RESEARCH.md)
 
-旧功能按优先级做到 `measure`、`subMerged`（`flood`）、`unrealBloom`（`unreal-bloom`）为止。下一项为 `classification`：
-
-- 待移植：单体化与分层、`edgeStage` 描边高亮、`dam` 开闸放水、`fppRoaming` 第一人称漫游、`wmsLayer`、`label`、`markGrid`、`trackMatte` 和 `rocketLaunch`。
-- 未另建同名功能：`dynamicCircle`、`modelClip`、`texture3D`、`trailLineFlyPath` 已有相近入口 `ripple`、`clip`、`volume`、`arc-lines`，本轮不计为新增或完整对等移植。
-- 外部项目选做雷达；数字城市交通数据叠加、角色贴地漫游未实施。微信文章原文链接待补。
+- 第二批按清单完成 9 项旧功能、城市交通、贴地角色，以及额外的 GPU 地形水流与两点通视。`classification` 是按设定高度分类，不是 T14 的拆楼动画；`sightline` 不是 T09 的扇形可视域；`fpp-roaming` 不是 T11 的车辆跟拍。
+- 公交使用武汉 2017 年历史数据，不是实时车辆服务。水坝和山谷水流仅作演示，未接入实测水文数据。角色使用原创徒步者或仓库的 Xbot，未复刻微信整套河谷、村落和骑乘场景。
+- 第一批 T04 按新要求实现 3D 柱体，不包含旧提示词的平面模式；T37 不替代 T02 的全部设色任务。T38 为合成数据，未接入在线观测。
+- `dynamicCircle`、`modelClip`、`texture3D`、`trailLineFlyPath` 已有相近入口 `ripple`、`clip`、`volume`、`arc-lines`，不计入新增。
 
 ## 第一组：迁移旧功能
 
@@ -95,10 +100,10 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 | T09 | [可视域](prompts/T09-viewshed.md) | `viewshed` | 无 |
 | T10 | [经纬网和 WMS 图层](prompts/T10-graticule.md) | `graticule`、`wms` | 无 |
 | T11 | [漫游](prompts/T11-roam.md) | `roam` | 无 |
-| T12 | [公交回放](prompts/T12-bus-replay.md) | `bus-replay` | 无 |
+| T12 | [公交回放](prompts/T12-bus-replay.md) | `city-transit` | 无 |
 | T13 | [火箭发射](prompts/T13-rocket.md) | `rocket` | 无 |
 | T14 | [楼层拆解](prompts/T14-floor-explode.md) | `floor-explode` | 无 |
-| T15 | [楼层单体化](prompts/T15-floor-pick.md) | `floor-pick` | 无 |
+| T15 | [楼层单体化](prompts/T15-floor-pick.md) | `classification` | 无 |
 | T16 | [天气](prompts/T16-weather.md) | `weather` | 无 |
 | T17 | [全球风场](prompts/T17-wind.md) | `wind` | 无 |
 
@@ -157,7 +162,7 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 
 | 编号 | 任务 | 功能 id | 前置任务 |
 |---|---|---|---|
-| T33 | [闸坝](prompts/T33-dam-twin.md) | `dam-twin` | 无 |
+| T33 | [闸坝](prompts/T33-dam-twin.md) | `dam` | 无 |
 
 ## 收尾
 
