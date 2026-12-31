@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'ocean',
   title: '全球水体',
+  subtitle: '海浪、浪花与日光',
   category: 'environment',
   summary: '海浪随风速和风向变化，阳光在海面铺出光带，从浪尖到太空都连续。',
   view: { lng: 122.9, lat: 24.2, height: 42, heading: 78, pitch: -7 },

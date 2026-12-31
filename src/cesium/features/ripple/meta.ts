@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'ripple',
   title: '扩散与雷达扫描',
+  subtitle: '贴地圆环与扇形扫掠',
   category: 'effects',
   summary: '贴着地形起伏的扩散圆环和雷达扫描。',
   view: { lng: 103.606, lat: 30.965, height: 4800, heading: 0, pitch: -40 },

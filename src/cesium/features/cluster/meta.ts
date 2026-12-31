@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'cluster',
   title: '点聚合',
+  subtitle: '按距离合并学校点位',
   category: 'data',
   summary: '相距很近的学校合并成一个数字，放大后自动散开，点击查看名称。',
   view: { lng: 120.321, lat: 36.215, height: 60000, heading: 0, pitch: -90 },

@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'clouds',
   title: '全球体积云',
+  subtitle: '从太空飞入云层',
   category: 'environment',
   summary: '真实的全球云图，从太空一直飞进云层，云会在地面投下影子。',
   view: { lng: 112, lat: 28, height: 9000000, heading: 0, pitch: -90 },

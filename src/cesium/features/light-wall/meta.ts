@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'light-wall',
   title: '泛光墙',
+  subtitle: '沿地形升起发光边界',
   category: 'effects',
   summary: '沿圈选边界升起一圈发光的墙，底边贴合地形。',
   view: { lng: 103.606, lat: 30.975, height: 3400, heading: 0, pitch: -36 },

@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'volume',
   title: '体渲染',
+  subtitle: '剖切三维数据与等值面',
   category: 'data',
   summary: '看清一团三维数据的内部，可剖切、可切换等值面。当前为程序生成的演示数据。',
   view: { lng: 103.62, lat: 30.86, height: 7200, heading: 0, pitch: -20 },

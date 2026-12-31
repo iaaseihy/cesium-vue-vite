@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'forest',
   title: '自动植被',
+  subtitle: '在山地种植混交林',
   category: 'environment',
   summary: '圈一片山地，自动长出松、阔叶和灌木混交的森林，走近能看清枝叶。',
   view: { lng: 103.6075, lat: 30.9985, height: 1420, heading: -8, pitch: -20 },

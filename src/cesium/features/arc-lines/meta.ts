@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'arc-lines',
   title: '飞线',
+  subtitle: '城市之间的弧形流光',
   category: 'effects',
   summary: '从一座城市飞向多座城市的弧形流光线。',
   view: { lng: 108, lat: 14, height: 4200000, heading: 0, pitch: -62 },

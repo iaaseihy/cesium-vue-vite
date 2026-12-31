@@ -1,44 +1,110 @@
 :root {
-  --ink: #0b0d10;
-  --panel: rgb(17 20 25 / 0.74);
-  --raised: rgb(255 255 255 / 0.07);
-  --hover: rgb(255 255 255 / 0.11);
-  --line: rgb(255 255 255 / 0.09);
-  --text: #f3f5f7;
-  --muted: #a3abb5;
-  --accent: #ff7a45;
-  --on-accent: #1d0c04;
-  --accent-hover: #ff925f;
-  --danger: #ff9d8a;
-  --field: #22272e;
-  --unit: 8px;
-  --gap: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --unit: var(--space-2);
+  --gap: var(--space-4);
+  --micro: 11px;
   --caption: 12px;
   --body: 14px;
   --title: 20px;
-  --control: 40px;
-  --inset: rgb(0 0 0 / 0.25);
-  --selected: rgb(255 255 255 / 0.14);
+  --display: 28px;
+  --radius-xs: 6px;
+  --radius-small: 10px;
   --radius: 16px;
-  --radius-small: 8px;
+  --radius-thumb: 8px;
+  --pill: 999px;
+  --control: 40px;
+  --bar-height: 56px;
+  --card-height: 56px;
+  --thumb-width: 72px;
+  --track-height: 4px;
+
+  --bg: #090d15;
+  --base: #101722;
+  --raised: #1b2432;
+  --overlay: rgb(16 23 35 / 86%);
+  --text: #f2f6fc;
+  --muted: #a7b5c9;
+  --accent: #61e6d2;
+  --aux: #78a6ff;
+  --on-accent: #092724;
+  --danger: #ffacaa;
+  --knob: #f8fbff;
+  --shade: 0 5 14;
+  --shadow-1: 0 2px 6px rgb(var(--shade) / 20%);
+  --shadow-2: 0 6px 18px rgb(var(--shade) / 26%);
+  --shadow-3: 0 16px 48px rgb(var(--shade) / 32%), var(--shadow-1);
+  --line: color-mix(in srgb, var(--muted) 16%, transparent);
+  --stroke-bg: 1px solid color-mix(in srgb, var(--muted) 10%, transparent);
+  --stroke-base: 1px solid var(--line);
+  --stroke-raised: 1px solid color-mix(in srgb, var(--muted) 12%, transparent);
+  --stroke-overlay: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+  --inset: color-mix(in srgb, var(--bg) 58%, transparent);
+  --hover: color-mix(in srgb, var(--raised), var(--muted) 11%);
+  --highlight: color-mix(in srgb, var(--muted) 48%, transparent);
+  --accent-hover: color-mix(in srgb, var(--accent), var(--text) 20%);
+  --selected: color-mix(in srgb, var(--accent) 12%, var(--base));
+  --selected-line: color-mix(in srgb, var(--accent) 64%, transparent);
+  --track: color-mix(in srgb, var(--muted) 27%, transparent);
+  --gradient: linear-gradient(100deg, var(--aux), var(--accent));
+  --glass: blur(20px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --enter: 200ms var(--ease-out);
+  --quick: 150ms ease;
+
   color-scheme: dark;
-  font: var(--body)/20px "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  font: var(--body)/20px system-ui, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
-html, body, #app { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--text); }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--track) transparent; }
+html, body, #app { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text); }
 button, input, select { font: inherit; color: inherit; }
+button { padding: 0; border: none; background: none; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.panel {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  backdrop-filter: blur(20px) saturate(1.3); box-shadow: 0 12px 40px rgb(0 0 0 / 0.28);
-}
 .number { font-variant-numeric: tabular-nums; }
-.button {
-  min-height: var(--control); padding: var(--unit) var(--gap); background: var(--raised); border: 0; border-radius: var(--radius-small); cursor: pointer; transition: background 0.15s;
+kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: var(--space-1);
+  background: var(--raised); border: var(--stroke-overlay); border-radius: var(--radius-xs);
+  font: 500 var(--micro)/1 system-ui; color: var(--muted);
 }
-.button:hover:enabled { background: var(--hover); }
-.button:disabled { opacity: 0.45; cursor: default; }
+.panel {
+  background: var(--overlay); border: var(--stroke-overlay); border-radius: var(--radius);
+  -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); box-shadow: var(--shadow-3);
+  animation: panel-in var(--enter);
+}
+@keyframes panel-in { from { opacity: 0; transform: translateY(var(--unit)); } to { opacity: 1; transform: translateY(0); } }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--unit);
+  min-height: var(--control); padding: var(--unit) var(--gap); background: var(--raised);
+  border: var(--stroke-raised); border-radius: var(--radius-small); font-weight: 500;
+  transition: background var(--quick), border-color var(--quick);
+}
+.button:hover:enabled { background: var(--hover); border-color: var(--highlight); }
 .button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .button.primary:hover:enabled { background: var(--accent-hover); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.segments {
+  display: flex; gap: var(--space-1); align-items: stretch; height: var(--control);
+  padding: var(--space-1); background: var(--inset); border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.segments button {
+  flex: 1; padding-inline: var(--space-3); color: var(--muted); white-space: nowrap;
+  border-radius: var(--radius-xs); font-size: var(--caption); font-weight: 500;
+  transition: color var(--quick), background var(--quick);
+}
+.segments button:hover { color: var(--text); background: var(--raised); }
+.segments button[aria-pressed="true"] { color: var(--accent); background: var(--selected); box-shadow: inset 0 0 0 1px var(--selected-line); }
+.skeleton { position: relative; overflow: hidden; background: var(--raised); }
+.skeleton::before {
+  content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 15%, var(--line), transparent 85%);
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

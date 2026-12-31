@@ -14,6 +14,7 @@ export interface BaseMeta {
   /** 与目录名、路由参数一致，kebab-case，三块之间也不能重名。 */
   id: string
   title: string
+  subtitle?: string
   category: string
   /** 一句话说明用户能看到什么，不写实现方式。 */
   summary: string

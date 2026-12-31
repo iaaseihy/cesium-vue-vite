@@ -1,5 +1,5 @@
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import { Cartesian3, Math as CesiumMath, Matrix4 } from 'cesium'
+import { Cartesian3, EasingFunction, Math as CesiumMath, Matrix4 } from 'cesium'
 import { FeatureRunner } from '@/core/FeatureRunner'
 import { loadSetup } from '@/core/registry'
 import type { Reading, Stage } from '@/core/types'
@@ -27,7 +27,7 @@ export async function createStage(
     viewer.camera.flyTo({
       destination: Cartesian3.fromDegrees(lng, lat, height),
       orientation: { heading: CesiumMath.toRadians(heading), pitch: CesiumMath.toRadians(pitch), roll: 0 },
-      duration,
+      duration, easingFunction: EasingFunction.CUBIC_IN_OUT,
     })
   }
   const stage = {

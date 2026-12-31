@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'terrain-cut',
   title: '地形整平与量方',
+  subtitle: '计算挖方与填方体积',
   category: 'terrain',
   summary: '圈一块地，设定标高，同时看到整平后的地形和挖填方量。',
   view: { lng: 103.606, lat: 30.985, height: 2300, heading: 0, pitch: -38 },

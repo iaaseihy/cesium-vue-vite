@@ -3,6 +3,7 @@ import type { FeatureMeta } from '@/cesium/types'
 const meta: FeatureMeta = {
   id: 'terrain-analysis',
   title: '坡度与等高线',
+  subtitle: '查看地势起伏与高程',
   category: 'analysis',
   summary: '给地形按坡度或高程上色，并叠加等高线。',
   view: { lng: 103.606, lat: 30.96, height: 5200, heading: 0, pitch: -38 },
