@@ -51,7 +51,7 @@ function createWaves(tile: number, windSpeed: number, windAngle: number, seed: n
   const peak = (0.77 * GRAVITY) / Math.max(windSpeed, 1) ** 2
   return Array.from({ length: count }, (_, i) => {
     const cycles = 3.2 * (21 / 3.2) ** ((i + random()) / count)
-    const spread = (random() + random() + random() - 1.5) * 1.15
+    const spread = (random() + random() + random() - 1.5) * 1.5
     // 波数取整，贴图才能无缝平铺。
     const x = Math.round(Math.cos(windAngle + spread) * cycles), y = Math.round(Math.sin(windAngle + spread) * cycles)
     const k = (Math.hypot(x, y) * 2 * Math.PI) / tile

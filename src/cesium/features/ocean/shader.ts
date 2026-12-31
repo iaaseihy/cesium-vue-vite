@@ -40,7 +40,6 @@ vec3 skyColor(float elevation, float sunElevation, float towardSun) {
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
   float mask = materialInput.waterMask;
-  float water = smoothstep(0.14, 0.34, mask);
   vec3 toEye = czm_inverseViewRotation * materialInput.positionToEyeEC;
   vec2 offset = -vec2(dot(toEye, east), dot(toEye, north));
   float dist = length(toEye);
@@ -61,7 +60,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float gust = texture(chop, world / 5200.0 + broadB * 0.28).x + texture(swell, world / 26000.0).x;
   gust += texture(chop, world.yx / 1730.0 + broadA * 0.19 + 0.3).y * 0.7;
   gust = clamp(1.0 + gust * 4.0, 0.40, 1.8);
-  if (water <= 0.0) { material.alpha = 0.0; return material; }
+  if (mask <= 0.20) { material.alpha = 0.0; return material; }
 
   // 斜视时一个像素沿视线覆盖数米，先淡出解析不了的波段，再把能量转入粗糙度。
   float near = 1.0 - smoothstep(0.035, 0.21, max(footprint, dist / 850.0));
@@ -69,7 +68,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   vec2 fine = near > 0.0 ? TURN_C * (textureGrad(ripple, fineUV, fineDx, fineDy).xy * FINEST) / FINEST_SIZE * near : vec2(0.0);
   float span = max(footprint, dist / 1100.0);
   float visibleA = 1.0 - smoothstep(3.5, 19.0, span);
-  float visibleB = 1.0 - smoothstep(0.30, 1.9, span);
+  float visibleB = 1.0 - smoothstep(0.4, 2.0, span);
   float visibleC = 1.0 - smoothstep(0.12, 0.75, span);
   vec2 slopeA = TURN_A * a.xy * visibleA;
   vec2 slopeB = TURN_B * b.xy * visibleB;
@@ -103,13 +102,19 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
 
   // 逆光看波峰时，光从薄薄的浪尖透过来。
   float crest = clamp(length(slopeA + slopeB) * 2.2 + length(slopeC) * 0.5, 0.0, 1.0);
-  float shallow = 1.0 - smoothstep(0.25, 0.92, mask);
+  float ripples = sqrt((0.003 + 0.00512 * windSpeed) / 6.0);
+  float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) * visibleC / (ripples * 4.0), 0.0, 1.0);
+  // 细波淡出后用大尺度阵风扰动岸线，避免远处重新露出掩膜的台阶。
+  float coastGrain = mix(clamp(gust - 0.5, 0.0, 1.0), grain, visibleC);
+  float m = mask + (coastGrain - 0.5) * 0.3 * (1.0 - smoothstep(0.85, 1.0, mask));
+  float water = smoothstep(0.35, 0.75, m);
+  float shallow = 1.0 - smoothstep(0.35, 0.92, m);
   float through = pow(max(dot(-view, sun), 0.0), 3.0) * crest;
   vec3 body = deepColor.rgb * (0.45 + 0.55 * max(sunElevation, 0.0)) + scatterColor.rgb * (0.10 + 0.22 * crest * max(sunElevation, 0.0) + 0.55 * through);
 
   // 迎着视线的浪面看得进水里，颜色偏绿；背面偏深蓝。
   body *= 0.78 + 0.55 * clamp(facing, 0.0, 1.0) * crest + 0.22 * (gust - 1.0);
-  body = mix(body, scatterColor.rgb * (0.35 + 0.75 * max(sunElevation, 0.0)), shallow * 0.40);
+  body = mix(body, scatterColor.rgb * (0.35 + 0.75 * max(sunElevation, 0.0)), shallow * 0.35);
 
   vec3 halfway = normalize(view + sun);
   float cosHalf = max(dot(normal, halfway), 0.05);
@@ -123,17 +128,16 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   vec3 spark = 1.0 - exp(-sunColor * sqrt(sunColor) * pow(glint, 0.74) * mix(0.80, 1.5, smoothstep(800.0, 6000.0, dist)));
   vec3 color = mix(body * day, sky, clamp(fresnel, 0.0, 1.0)) + spark;
   // 泡沫的网眼：两层细波叠出的脊线，近看是一丝一丝的，不是一块白斑。
-  float ripples = sqrt((0.003 + 0.00512 * windSpeed) / 6.0);
   float web = 1.0 - smoothstep(0.0, ripples * 0.8, abs(c.x + e.y * 0.9 + fine.x * 0.8));
   // 远处细波被平均掉，网眼会糊成一整片，这时改用平均覆盖率。
   float blurred = clamp((c.z - dot(c.xy, c.xy)) / (ripples * ripples * 1.4), 0.0, 1.0);
   web = mix(0.28, web, visibleC * (1.0 - blurred));
   // 用细波噪声当门槛，浪花边缘是碎的，不是一团失焦的白斑。
   // 细波小到分不清时取平均值，否则贴图缩小后的残余会被门槛放大成织纹。
-  float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) * visibleC / (ripples * 4.0), 0.0, 1.0);
   float clump = smoothstep(0.35, 0.75, grain);
   float breaking = clamp(b.w * (0.75 + 0.5 * a.w) + a.w * 0.12, 0.0, 1.0);
-  float whitecap = smoothstep(grain * 0.62 + 0.14, grain * 0.62 + 0.40, breaking) * mix(0.55, 1.0, clump);
+  vec2 threshold = mix(vec2(0.45, 0.71), vec2(0.26, 0.46), smoothstep(8.0, 18.0, windSpeed));
+  float whitecap = smoothstep(threshold.x, threshold.y, breaking - (grain - 0.5) * 0.50) * mix(0.55, 1.0, clump);
   float residue = smoothstep(grain * 0.5 + 0.12, grain * 0.5 + 0.55, breaking) * web * 0.5;
   // 破浪背面留下一道随细波游动的泡沫带，远处只保留平均覆盖率。
   float trail = smoothstep(0.07, 0.36, b.w + a.w * 0.18) * (1.0 - smoothstep(0.42, 0.72, b.w));
@@ -145,17 +149,18 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   foam *= foamAmount * mix(1.0, 0.55, smoothstep(2000.0, 20000.0, dist));
   // 拍岸的白浪：贴着岸线的一窄条，随浪起伏进退。
   float surge = (slopeA.x + slopeB.x + slopeB.y) * 1.3 + (gust - 1.0) * 0.12;
-  float front = mask + surge * 0.52 + 0.075 * tide;
-  float surf = smoothstep(0.12, 0.26, front) * (1.0 - smoothstep(0.34, 0.62, front));
-  surf += (1.0 - smoothstep(0.02, 0.15, abs(front - 0.55))) * web * 0.40;
+  float front = m + surge * 0.52 + 0.075 * tide;
+  float surf = smoothstep(0.35, 0.48, front) * (1.0 - smoothstep(0.54, 0.76, front));
+  surf += (1.0 - smoothstep(0.02, 0.15, abs(front - 0.68))) * web * 0.40;
   surf *= 1.0 - smoothstep(0.90, 1.0, mask);
   foam = clamp(max(foam, surf * mix(0.45, 1.0, clump) * min(foamAmount, 1.0) * 0.6), 0.0, 1.0);
   color = mix(color, vec3(0.86, 0.90, 0.92) * mix(0.05, 0.95, day), foam);
 
   // 贴近海平线的海面融进天边的亮带，不留硬边。高空看时海平线很远，不需要。
   float grazing = exp(-max(dot(up, view), 0.0) * 32.0);
-  float horizon = grazing * smoothstep(250.0, 2500.0, dist) * (1.0 - smoothstep(8.0e4, 4.0e5, dist));
-  color = mix(color, 1.12 * skyColor(0.0, sunElevation, pow(max(dot(normalize(-view + up * dot(view, up)), flatSun), 0.0), 3.0)), horizon * 0.80);
+  float haze = smoothstep(8000.0, 40000.0, dist) * (1.0 - smoothstep(0.08, 0.35, dot(up, view)));
+  float horizon = max(grazing * smoothstep(250.0, 2500.0, dist), haze) * (1.0 - smoothstep(8.0e4, 4.0e5, dist));
+  color = mix(color, 1.12 * skyColor(0.0, sunElevation, pow(max(dot(normalize(-view + up * dot(view, up)), flatSun), 0.0), 3.0)), horizon);
 
   // 地球光照会在材质之后再乘一次，这里先除掉，否则反光发灰。
   float lambert = max(dot(materialInput.normalEC, czm_lightDirectionEC), 0.0);
