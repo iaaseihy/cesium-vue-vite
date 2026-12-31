@@ -3,7 +3,7 @@ import {
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
 import { beijingTime } from '@/cesium/lib/beijingTime'
-import { cloudTime } from '@/lib/cloudTime'
+import { motionTime } from '@/lib/motionTime'
 import { COMPOSITE } from './composite'
 import { MARCH } from './march'
 import { loadCloudTextures } from './textures'
@@ -39,7 +39,7 @@ const setup: FeatureSetup = async (ctx, params) => {
   ctx.set(base, 'brightness', 0.8)
   ctx.set(base, 'saturation', 0.72)
   ctx.set(base, 'contrast', 1.14)
-  const time = cloudTime(performance.now(), params.wind)
+  const time = motionTime(performance.now(), params.wind)
   const march = new PostProcessStage({
     name: 'lab_clouds_march',
     fragmentShader: MARCH,

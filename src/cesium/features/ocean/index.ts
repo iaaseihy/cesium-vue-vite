@@ -1,6 +1,7 @@
-import { Cartesian3, Color, Material, Matrix4, Transforms } from 'cesium'
+import { Cartesian2, Cartesian3, Color, Material, Matrix4, Transforms } from 'cesium'
 import { beijingTime } from '@/cesium/lib/beijingTime'
 import type { FeatureSetup } from '@/cesium/types'
+import { motionTime } from '@/lib/motionTime'
 import { WATER } from './shader'
 import { TILES, TURNS, WaveField } from './WaveField'
 
@@ -19,6 +20,7 @@ const setup: FeatureSetup = (ctx, params) => {
         swell: Material.DefaultImageId, chop: Material.DefaultImageId, ripple: Material.DefaultImageId,
         cameraTileA: { x: 0, y: 0, z: 0, w: 0 }, cameraTileB: { x: 0, y: 0, z: 0, w: 0 },
         east: new Cartesian3(1, 0, 0), north: new Cartesian3(0, 1, 0),
+        scroll: new Cartesian2(), tide: 0,
         windSpeed: params.wind, foamAmount: params.foam, opacity: params.opacity,
         deepColor: Color.fromCssColorString(params.deepColor), scatterColor: Color.fromCssColorString(params.scatterColor),
       },
@@ -41,10 +43,14 @@ const setup: FeatureSetup = (ctx, params) => {
     const cos = Math.cos(TURNS[i]), sin = Math.sin(TURNS[i])
     return [wrap(x * cos + y * sin, TILES[i]), wrap(y * cos - x * sin, TILES[i])]
   }
-  const started = performance.now()
+  const time = motionTime(performance.now(), params.speed)
   ctx.listen(scene.preUpdate, () => {
-    field.time = ((performance.now() - started) / 1000) * params.speed
+    field.time = time(performance.now())
     const { uniforms } = material
+    const direction = (270 - params.direction) * Math.PI / 180 - TURNS[2]
+    const travel = field.time * (0.035 + params.wind * 0.004)
+    Cartesian2.fromElements(Math.cos(direction) * travel, Math.sin(direction) * travel, uniforms.scroll)
+    uniforms.tide = Math.sin(field.time * 1.35)
     if (Cartesian3.distance(camera.positionWC, origin) > REBASE_DISTANCE) {
       Cartesian3.clone(camera.positionWC, origin)
       const frame = Transforms.eastNorthUpToFixedFrame(origin)
@@ -59,6 +65,7 @@ const setup: FeatureSetup = (ctx, params) => {
   })
   return {
     onParam(key, value) {
+      if (key === 'speed') time(performance.now(), value as number)
       if (key === 'wind' || key === 'direction') field.setWind(params.wind, params.direction)
       if (key === 'wind') material.uniforms.windSpeed = value
       if (key === 'foam') material.uniforms.foamAmount = value
