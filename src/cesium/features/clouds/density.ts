@@ -18,7 +18,9 @@ const float EXTINCTION = 0.014;
 
 float remap(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.0); }
 float lod(float footprint, float size) { return log2(max(footprint * 128.0 / size, 1.0)); }
-vec3 drift() { return vec3(5.0, 2.0, 0.0) * u_time; }
+uniform vec2 u_spin;
+// 绕地轴转一个角度，云在任何经度都是水平向东飘，不会上下流动。
+vec3 drifted(vec3 p) { return vec3(p.x * u_spin.x + p.y * u_spin.y, p.y * u_spin.x - p.x * u_spin.y, p.z); }
 
 // 相机到壳层二次方程的常数项 c 由 CPU 用双精度算好传入，避免 float32 相消误差。
 bool hitShell(vec3 ro, vec3 rd, vec3 invRadii, float c, out vec2 t) {
@@ -39,7 +41,7 @@ float heightFraction(vec3 p) { return (length(p * u_invRadiiBase) - 1.0) * R / u
 
 float coverAt(vec3 p, float footprint) {
   vec3 n = normalize(p);
-  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5 - u_time * 1.0e-7, asin(n.z) / czm_pi + 0.5);
+  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5 - u_time * 1.35e-7, asin(n.z) / czm_pi + 0.5);
   float w = textureLod(u_cover, uv, log2(max(footprint / 9800.0, 1.0))).r;
   // 拉开对比：薄雾收成晴空，厚云保持不透明，云缝才干净。
   w = mix(w, smoothstep(0.08, 1.0, w), 0.8);
@@ -49,7 +51,7 @@ float coverAt(vec3 p, float footprint) {
 // 同一根云柱上下取同一个值，用来决定这里是矮云还是塔状高云。
 float columnAt(vec3 p, float footprint) {
   if (footprint >= 6000.0) return 0.5;
-  float column = textureLod(u_noise, (normalize(p) * R + drift()) / COLUMN_SIZE, max(lod(footprint, COLUMN_SIZE), 1.0)).r;
+  float column = textureLod(u_noise, drifted(normalize(p) * R) / COLUMN_SIZE, max(lod(footprint, COLUMN_SIZE), 1.0)).r;
   // 远到分不清云柱时取平均值，否则太空里的厚云会布满颗粒。
   return mix(column, 0.5, smoothstep(1500.0, 6000.0, footprint));
 }
@@ -60,7 +62,7 @@ float topOf(float cover, float column) {
 
 // 大涡的两个通道同时扭曲小涡坐标。两级相对主体缓慢错动，云边会卷曲而不是整块平移。
 float edgeErosion(vec3 p, float y, float footprint) {
-  vec3 q = p + drift();
+  vec3 q = drifted(p);
   vec3 curl = q + vec3(0.7, -0.4, 1.1) * u_time;
   vec2 eddy = textureLod(u_noise, curl / DETAIL_SIZE, lod(footprint, DETAIL_SIZE)).rg - 0.5;
   float edge = eddy.y * 0.78 + eddy.x * 0.22;
@@ -88,7 +90,7 @@ float densityAt(vec3 p, float cover, float column, float footprint, bool detaile
   if (far >= 1.0) return smooth_ * u_density;
 
   // 主体用模糊两级的噪声，只留大团块；碎粒交给下面的边缘侵蚀。
-  float shape = textureLod(u_noise, (p + drift()) / SHAPE_SIZE, max(lod(footprint, SHAPE_SIZE), 1.2)).r;
+  float shape = textureLod(u_noise, drifted(p) / SHAPE_SIZE, max(lod(footprint, SHAPE_SIZE), 1.2)).r;
   float amount = mix(0.40, 0.98, cover) + (column - 0.5) * 0.55;
   float d = remap(shape * (0.30 + 0.70 * profile), 1.0 - amount, 1.0) * smoothstep(0.02, 0.25, cover) * smoothstep(0.0, 0.07, y);
   if (detailed && d > 0.0 && d < 0.6 && footprint < 300.0) {

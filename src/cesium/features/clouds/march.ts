@@ -48,7 +48,7 @@ vec4 cirrus(vec3 ro, vec3 rd, float sceneT, vec3 sun, float cosSun) {
   float footprint = t * u_pixelAngle / slant;
   float visible = (1.0 - smoothstep(1500.0, 9000.0, footprint)) * smoothstep(0.03, 0.12, slant);
   if (visible <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
-  vec3 q = p + drift() * 2.5;
+  vec3 q = drifted(p);
   vec3 streak = vec3(dot(q, vec3(0.62, 0.71, 0.33)) / 260000.0, dot(q, vec3(-0.75, 0.66, 0.0)) / 47000.0, dot(q, vec3(-0.22, -0.25, 0.94)) / 47000.0);
   float bend = textureLod(u_noise, q / 310000.0, lod(footprint, 310000.0)).r;
   float fibre = textureLod(u_noise, streak + bend * 0.22, lod(footprint, 47000.0)).r;
@@ -86,7 +86,8 @@ vec4 cloudLayer(vec3 ro, vec3 rd, float sceneT, vec3 sun, float cosSun, float ji
     float dt = (b - a) * span;
     float t = tStart + mix(a, b, jitter) * span;
     vec3 p = ro + rd * t;
-    float footprint = max(t * u_pixelAngle, dt * 0.25);
+    // 步长只按一成计入：再多，斜看时云边的细节会被整个关掉。
+    float footprint = max(t * u_pixelAngle, dt * 0.1);
     float cover = coverAt(p, footprint);
     if (cover <= 0.01) continue;
     float column = columnAt(p, footprint);

@@ -1,5 +1,5 @@
 import {
-  Cartesian3, Ellipsoid, PostProcessStage, PostProcessStageComposite, PostProcessStageSampleMode, type PerspectiveFrustum,
+  Cartesian2, Cartesian3, Ellipsoid, PostProcessStage, PostProcessStageComposite, PostProcessStageSampleMode, type PerspectiveFrustum,
 } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
 import { beijingTime } from '@/cesium/lib/beijingTime'
@@ -13,6 +13,8 @@ const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(Math.max((value - from) / (to - from), 0), 1)
   return t * t * (3 - 2 * t)
 }
+/** 风速为 1 时赤道上空的云每秒飘过的米数。 */
+const DRIFT = 5.4
 /** 卷云比主云层顶部高出的米数。 */
 const CIRRUS_GAP = 3600
 
@@ -57,6 +59,10 @@ const setup: FeatureSetup = async (ctx, params) => {
         u_coverage: () => params.coverage,
         u_density: () => params.density,
         u_time: () => time(performance.now()),
+        u_spin: () => {
+          const angle = (time(performance.now()) * DRIFT) / radii.x
+          return new Cartesian2(Math.cos(angle), Math.sin(angle))
+        },
         // 太空里云层只有几个像素厚，用不着满步数。
         u_steps: () => Math.round(steps * (1 - 0.55 * distant())),
         u_pixelAngle: () => (2 * Math.tan((scene.camera.frustum as PerspectiveFrustum).fovy! / 2)) / (scene.drawingBufferHeight * scale),

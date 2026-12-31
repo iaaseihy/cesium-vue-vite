@@ -42,7 +42,7 @@ float scatter(float tau, float c) {
 
 vec3 sunColorAt(float elevation, float footprint) {
   vec3 low = mix(vec3(1.25, 0.56, 0.24), vec3(0.85, 0.60, 0.44), smoothstep(300.0, 6000.0, footprint));
-  return mix(low, vec3(1.0, 0.97, 0.93), smoothstep(-0.05, 0.26, elevation)) * smoothstep(-0.10, 0.12, elevation);
+  return mix(low, vec3(1.0, 0.97, 0.93), smoothstep(0.02, 0.48, elevation)) * smoothstep(-0.10, 0.12, elevation);
 }
 
 vec3 radianceAt(vec3 p, vec3 sun, float cosSun, float cover, float column, float footprint) {
