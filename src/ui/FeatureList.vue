@@ -4,15 +4,19 @@ import { useLab } from '@/composables/useLab'
 import { BLOCKS, features } from '@/core/registry'
 import type { BlockId } from '@/core/types'
 import FeatureThumb from './FeatureThumb.vue'
+import { isTyping } from './typing'
 
 const { active } = useLab()
 const query = ref('')
 const block = ref<BlockId>('cesium')
+/** 窄屏默认收起列表，把画面让出来。 */
+const expanded = ref(false)
 const search = ref<HTMLInputElement>()
 const list = ref<HTMLElement>()
 
 watch(active, async (feature) => {
   if (!feature) return
+  expanded.value = false
   block.value = feature.block
   await nextTick()
   list.value?.querySelector('.on')?.scrollIntoView({ block: 'nearest' })
@@ -28,7 +32,7 @@ const groups = computed(() => {
 })
 
 function focusSearch(event: KeyboardEvent) {
-  if (event.key !== '/' || event.target instanceof HTMLInputElement) return
+  if (event.key !== '/' || isTyping(event)) return
   event.preventDefault()
   search.value?.focus()
 }
@@ -37,9 +41,10 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
 </script>
 
 <template>
-  <nav class="panel" aria-label="功能列表">
+  <nav class="panel" :class="{ expanded: expanded || query }" aria-label="功能列表">
     <header>
       <RouterLink to="/" class="brand">Geo Lab<span>{{ features.length }} 个功能</span></RouterLink>
+      <button class="button toggle" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起列表' : '选择功能' }}</button>
       <input ref="search" v-model="query" type="search" placeholder="搜索功能，按 / 聚焦" aria-label="搜索功能" />
       <div class="blocks" role="group" aria-label="功能分块">
         <button v-for="item in BLOCKS" :key="item.id" :aria-pressed="!query && block === item.id" @click="block = item.id; query = ''">{{ item.label }}</button>
@@ -75,5 +80,12 @@ section a { display: flex; align-items: center; gap: var(--gap); padding: var(--
 section a:hover { background: var(--raised); }
 section a.on { background: var(--selected); font-weight: 600; }
 .on .thumb { box-shadow: 0 0 0 2px var(--accent); }
+.toggle { display: none; width: 100%; margin-top: var(--unit); }
+@media (max-width: 960px) {
+  .toggle { display: block; }
+  .brand { margin-bottom: 0; }
+  nav:not(.expanded) :is(.blocks, .scroll) { display: none; }
+  input { margin-top: var(--unit); }
+}
 .empty { padding: var(--gap) var(--unit); overflow-wrap: anywhere; color: var(--muted); }
 </style>

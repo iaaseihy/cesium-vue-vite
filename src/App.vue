@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLab } from '@/composables/useLab'
+import { isTyping } from '@/ui/typing'
 import FeatureList from '@/ui/FeatureList.vue'
 import Inspector from '@/ui/Inspector.vue'
 import StatusBar from '@/ui/StatusBar.vue'
@@ -15,8 +16,8 @@ const credits = ref<HTMLElement>()
 const chromeVisible = ref(true)
 
 function onKey(event: KeyboardEvent) {
-  if (event.target instanceof HTMLInputElement) return
-  if (event.key === 'h') chromeVisible.value = !chromeVisible.value
+  if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return
+  if (event.key.toLowerCase() === 'h') chromeVisible.value = !chromeVisible.value
 }
 
 onMounted(() => {
@@ -44,7 +45,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 /* 两块画布叠在一起，默认都隐藏，由 stage.setVisible 显示当前这块，否则上层会挡住下层的鼠标操作。 */
 .canvas { position: fixed; inset: 0; visibility: hidden; }
 .page { grid-area: page; min-width: 0; min-height: 0; overflow: auto; }
-.credits { position: fixed; left: 312px; bottom: var(--gap); width: calc(100% - 784px); z-index: 1; font-size: 11px; }
+.credits { position: fixed; left: 312px; bottom: var(--gap); width: calc(100% - 784px); z-index: 1; font-size: var(--caption); }
 .chrome {
   position: fixed; inset: 0; padding: var(--gap); gap: var(--gap); pointer-events: none;
   display: grid; grid-template: "list page inspector" minmax(0, 1fr) "list status status" auto / 280px minmax(0, 1fr) 304px;

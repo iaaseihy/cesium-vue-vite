@@ -50,7 +50,7 @@ input[type="checkbox"]:checked::before { transform: translateX(16px); }
 input[type="color"] { width: var(--control); height: 24px; padding: 0; background: none; border: 0; border-radius: var(--radius-small); overflow: hidden; cursor: pointer; }
 input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 input[type="color"]::-webkit-color-swatch { border: 1px solid rgb(255 255 255 / 0.25); border-radius: var(--radius-small); }
-select { height: 32px; padding: 0 var(--unit); background: #22272e; border: 0; border-radius: var(--radius-small); }
+select { height: var(--control); padding: 0 var(--unit); background: var(--field); border: 0; border-radius: var(--radius-small); }
 fieldset { min-width: 0; margin: 0 0 var(--unit); padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: var(--unit); line-height: 24px; }
 .segments { display: flex; padding: 4px; background: var(--inset); border-radius: var(--radius-small); }

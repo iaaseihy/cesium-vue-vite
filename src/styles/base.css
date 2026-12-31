@@ -8,7 +8,9 @@
   --muted: #a3abb5;
   --accent: #ff7a45;
   --on-accent: #1d0c04;
+  --accent-hover: #ff925f;
   --danger: #ff9d8a;
+  --field: #22272e;
   --unit: 8px;
   --gap: 16px;
   --caption: 12px;
@@ -38,5 +40,5 @@ button, input, select { font: inherit; color: inherit; }
 .button:hover:enabled { background: var(--hover); }
 .button:disabled { opacity: 0.45; cursor: default; }
 .button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.button.primary:hover:enabled { background: #ff925f; }
+.button.primary:hover:enabled { background: var(--accent-hover); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

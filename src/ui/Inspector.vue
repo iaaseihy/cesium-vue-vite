@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useLab } from '@/composables/useLab'
 import type { ParamSpec } from '@/core/types'
 import ParamControl from './ParamControl.vue'
@@ -8,19 +8,23 @@ const qualitySpec: ParamSpec = {
   type: 'select', label: '画质', default: 'medium',
   options: [{ label: '低 · 流畅', value: 'low' }, { label: '中 · 标准', value: 'medium' }, { label: '高 · 精细', value: 'high' }],
 }
-const { active, quality, params, readings, status, message, running, flyHome, setParam, runAction } = useLab()
+const { active, quality, params, readings, status, message, running, open, flyHome, setParam, runAction } = useLab()
+/** 只在窄屏起作用：收起参数，露出画面。 */
+const expanded = ref(false)
 
 const changed = computed(() => Object.entries({ ...active.value?.params, quality: qualitySpec }).filter(([key, spec]) => params[key] !== spec.default))
 function restore() { for (const [key, spec] of changed.value) setParam(key, spec.default) }
 </script>
 
 <template>
-  <aside v-if="active" class="panel" aria-label="功能参数">
+  <aside v-if="active" class="panel" :class="{ expanded }" aria-label="功能参数">
     <h1>{{ active.title }}</h1>
     <p class="summary">{{ active.summary }}</p>
-    <p v-if="status === 'loading'" class="summary" role="status">正在加载…</p>
+    <div v-if="status === 'loading'" class="loading" role="status"><span />正在加载数据和模型…</div>
     <p v-if="message" class="error" role="alert">{{ message }}</p>
-    <template v-if="status === 'ready' && active.block !== 'pages'">
+    <button v-if="status === 'error'" class="button retry" @click="open(active.id)">重新加载</button>
+    <button v-if="status === 'ready' && active.block !== 'pages'" class="button toggle" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起参数' : '调整参数' }}</button>
+    <div v-if="status === 'ready' && active.block !== 'pages'" class="controls">
       <ParamControl id="param-quality" :spec="qualitySpec" :value="quality" @change="setParam('quality', $event)" />
       <dl v-if="readings.length">
         <div v-for="item in readings" :key="item.label"><dt>{{ item.label }}</dt><dd class="number">{{ item.value }}</dd></div>
@@ -33,7 +37,7 @@ function restore() { for (const [key, spec] of changed.value) setParam(key, spec
         <button class="button" @click="flyHome">回到起始视角</button>
         <button v-if="changed.length" class="button" @click="restore">恢复默认参数</button>
       </footer>
-    </template>
+    </div>
   </aside>
 </template>
 
@@ -41,6 +45,17 @@ function restore() { for (const [key, spec] of changed.value) setParam(key, spec
 aside { padding: var(--gap); }
 h1 { margin: 0; font-size: var(--title); line-height: 24px; font-weight: 650; letter-spacing: -0.01em; }
 .summary { margin: var(--unit) 0 var(--gap); color: var(--muted); font-size: var(--caption); line-height: 20px; }
+.loading { display: flex; align-items: center; gap: var(--unit); min-height: var(--control); color: var(--muted); }
+.loading span { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.retry { width: 100%; }
+.toggle { display: none; width: 100%; }
+@media (max-width: 960px) {
+  .toggle { display: block; }
+  .summary { margin-bottom: var(--unit); }
+  aside:not(.expanded) .controls { display: none; }
+  .controls { margin-top: var(--gap); }
+}
 .error { margin: var(--unit) 0; color: var(--danger); overflow-wrap: anywhere; }
 dl { margin: var(--gap) 0; padding: 0 var(--gap); background: var(--inset); border-radius: var(--radius-small); }
 dl div { display: flex; justify-content: space-between; align-items: center; gap: var(--unit); min-height: var(--control); }
