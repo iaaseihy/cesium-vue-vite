@@ -1,6 +1,25 @@
 import {
   ArcGisMapServerImageryProvider, ImageryLayer, Ion, JulianDate, Viewer, createWorldTerrainAsync,
 } from 'cesium'
+import { smoothShoreline } from '@/lib/shoreline'
+
+/** 比这更粗的层级一格水面范围不到一个屏幕像素，看不出台阶。 */
+const SHORELINE_LEVEL = 10
+
+async function createTerrain() {
+  const provider = await createWorldTerrainAsync({ requestVertexNormals: true, requestWaterMask: true })
+  const request = provider.requestTileGeometry.bind(provider)
+  provider.requestTileGeometry = (x, y, level, ...rest) => {
+    const loading = request(x, y, level, ...rest)
+    if (level < SHORELINE_LEVEL) return loading
+    return loading?.then((data) => {
+      const { waterMask } = data as { waterMask?: unknown }
+      if (waterMask instanceof Uint8Array) smoothShoreline(waterMask)
+      return data
+    })
+  }
+  return provider
+}
 
 /** 全应用唯一的 new Viewer。功能模块不得自行创建。 */
 export function createGlobe(container: HTMLElement, creditContainer: HTMLElement): { viewer: Viewer; terrainReady: Promise<void> } {
@@ -25,8 +44,7 @@ export function createGlobe(container: HTMLElement, creditContainer: HTMLElement
   viewer.clock.currentTime = JulianDate.fromIso8601('2026-06-21T03:30:00Z')
   viewer.scene.globe.depthTestAgainstTerrain = true
   viewer.scene.postProcessStages.fxaa.enabled = true
-  const terrainReady = createWorldTerrainAsync({ requestVertexNormals: true, requestWaterMask: true })
-    .then((provider) => { viewer.terrainProvider = provider })
+  const terrainReady = createTerrain().then((provider) => { viewer.terrainProvider = provider })
   return { viewer, terrainReady }
 }
 

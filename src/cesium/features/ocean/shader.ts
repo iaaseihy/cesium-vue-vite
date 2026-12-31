@@ -40,7 +40,7 @@ vec3 skyColor(float elevation, float sunElevation, float towardSun) {
 czm_material czm_getMaterial(czm_materialInput materialInput) {
   czm_material material = czm_getDefaultMaterial(materialInput);
   float mask = materialInput.waterMask;
-  float water = smoothstep(0.12, 0.62, mask);
+  float water = smoothstep(0.14, 0.34, mask);
   vec3 toEye = czm_inverseViewRotation * materialInput.positionToEyeEC;
   vec2 offset = -vec2(dot(toEye, east), dot(toEye, north));
   float dist = length(toEye);
@@ -103,13 +103,13 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
 
   // 逆光看波峰时，光从薄薄的浪尖透过来。
   float crest = clamp(length(slopeA + slopeB) * 2.2 + length(slopeC) * 0.5, 0.0, 1.0);
-  float shallow = 1.0 - smoothstep(0.35, 0.98, mask);
+  float shallow = 1.0 - smoothstep(0.25, 0.92, mask);
   float through = pow(max(dot(-view, sun), 0.0), 3.0) * crest;
   vec3 body = deepColor.rgb * (0.45 + 0.55 * max(sunElevation, 0.0)) + scatterColor.rgb * (0.10 + 0.22 * crest * max(sunElevation, 0.0) + 0.55 * through);
 
   // 迎着视线的浪面看得进水里，颜色偏绿；背面偏深蓝。
   body *= 0.78 + 0.55 * clamp(facing, 0.0, 1.0) * crest + 0.22 * (gust - 1.0);
-  body = mix(body, scatterColor.rgb * (0.35 + 0.75 * max(sunElevation, 0.0)), shallow * 0.75);
+  body = mix(body, scatterColor.rgb * (0.35 + 0.75 * max(sunElevation, 0.0)), shallow * 0.40);
 
   vec3 halfway = normalize(view + sun);
   float cosHalf = max(dot(normal, halfway), 0.05);
@@ -127,9 +127,10 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float web = 1.0 - smoothstep(0.0, ripples * 0.8, abs(c.x + e.y * 0.9 + fine.x * 0.8));
   // 远处细波被平均掉，网眼会糊成一整片，这时改用平均覆盖率。
   float blurred = clamp((c.z - dot(c.xy, c.xy)) / (ripples * ripples * 1.4), 0.0, 1.0);
-  web = mix(web, 0.28, blurred);
+  web = mix(0.28, web, visibleC * (1.0 - blurred));
   // 用细波噪声当门槛，浪花边缘是碎的，不是一团失焦的白斑。
-  float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) / (ripples * 4.0), 0.0, 1.0);
+  // 细波小到分不清时取平均值，否则贴图缩小后的残余会被门槛放大成织纹。
+  float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) * visibleC / (ripples * 4.0), 0.0, 1.0);
   float clump = smoothstep(0.35, 0.75, grain);
   float breaking = clamp(b.w * (0.75 + 0.5 * a.w) + a.w * 0.12, 0.0, 1.0);
   float whitecap = smoothstep(grain * 0.55 + 0.38, grain * 0.55 + 0.56, breaking);
