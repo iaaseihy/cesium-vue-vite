@@ -86,8 +86,8 @@ vec4 cloudLayer(vec3 ro, vec3 rd, float sceneT, vec3 sun, float cosSun, float ji
     float dt = (b - a) * span;
     float t = tStart + mix(a, b, jitter) * span;
     vec3 p = ro + rd * t;
-    // 步长只按一成计入：再多，斜看时云边的细节会被整个关掉。
-    float footprint = max(t * u_pixelAngle, dt * 0.1);
+    // 步长只按 12% 计入：再多，斜看时云边的细节会被整个关掉。
+    float footprint = max(t * u_pixelAngle, dt * 0.12);
     float cover = coverAt(p, footprint);
     if (cover <= 0.01) continue;
     float column = columnAt(p, footprint);

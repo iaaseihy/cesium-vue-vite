@@ -14,7 +14,7 @@ const smoothstep = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t)
 }
 /** 风速为 1 时赤道上空的云每秒飘过的米数。 */
-const DRIFT = 5.4
+const DRIFT = 5
 /** 卷云比主云层顶部高出的米数。 */
 const CIRRUS_GAP = 3600
 

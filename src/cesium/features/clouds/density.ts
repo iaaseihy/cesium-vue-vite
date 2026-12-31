@@ -40,8 +40,8 @@ bool hitShell(vec3 ro, vec3 rd, vec3 invRadii, float c, out vec2 t) {
 float heightFraction(vec3 p) { return (length(p * u_invRadiiBase) - 1.0) * R / u_thickness; }
 
 float coverAt(vec3 p, float footprint) {
-  vec3 n = normalize(p);
-  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5 - u_time * 1.35e-7, asin(n.z) / czm_pi + 0.5);
+  vec3 n = drifted(normalize(p));
+  vec2 uv = vec2(atan(n.y, n.x) / czm_twoPi + 0.5, asin(n.z) / czm_pi + 0.5);
   float w = textureLod(u_cover, uv, log2(max(footprint / 9800.0, 1.0))).r;
   // 拉开对比：薄雾收成晴空，厚云保持不透明，云缝才干净。
   w = mix(w, smoothstep(0.08, 1.0, w), 0.8);
@@ -73,7 +73,7 @@ float edgeErosion(vec3 p, float y, float footprint) {
     edge += (fine - 0.5) * 0.46 * (1.0 - smoothstep(22.0, 100.0, footprint));
   }
   float erosion = 0.20 + 0.48 * edge * mix(1.0, -1.0, smoothstep(0.05, 0.35, y));
-  return clamp(erosion, 0.0, 0.46) * (1.0 - smoothstep(90.0, 300.0, footprint));
+  return clamp(erosion, 0.0, 0.46) * (1.0 - smoothstep(150.0, 600.0, footprint));
 }
 
 // footprint 为一个像素（或一步）覆盖的米数，用来选纹理层级；看不清单朵云时直接用云量，画面不会闪烁。
@@ -93,7 +93,7 @@ float densityAt(vec3 p, float cover, float column, float footprint, bool detaile
   float shape = textureLod(u_noise, drifted(p) / SHAPE_SIZE, max(lod(footprint, SHAPE_SIZE), 1.2)).r;
   float amount = mix(0.40, 0.98, cover) + (column - 0.5) * 0.55;
   float d = remap(shape * (0.30 + 0.70 * profile), 1.0 - amount, 1.0) * smoothstep(0.02, 0.25, cover) * smoothstep(0.0, 0.07, y);
-  if (detailed && d > 0.0 && d < 0.6 && footprint < 300.0) {
+  if (detailed && d > 0.0 && d < 0.6 && footprint < 600.0) {
     float erosion = edgeErosion(p, y, footprint) * (1.0 - smoothstep(0.1, 0.6, d));
     d = remap(d, erosion, 1.0);
   }
