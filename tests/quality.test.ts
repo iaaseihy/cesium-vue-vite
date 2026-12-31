@@ -12,7 +12,7 @@ describe('全局画质', () => {
   it('未知档位回退到标准，三档逐级增加负载', () => {
     expect(qualityOf('unknown')).toBe('medium')
     const { low, medium, high } = presets
-    for (const key of ['waves', 'steps', 'scale', 'near', 'middle'] as const) {
+    for (const key of ['waves', 'steps', 'scale', 'near', 'middle', 'trails'] as const) {
       expect(low[key]).toBeLessThan(medium[key])
       expect(medium[key]).toBeLessThan(high[key])
     }

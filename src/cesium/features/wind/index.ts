@@ -1,5 +1,6 @@
 import { Math as CesiumMath } from 'cesium'
 import type { FeatureSetup } from '@/cesium/types'
+import { presets, qualityOf, type Quality } from '@/lib/quality'
 import type { WindGrid } from '@/lib/wind'
 import { WindTrails } from './WindTrails'
 
@@ -36,7 +37,9 @@ const setup: FeatureSetup = async (ctx, params) => {
   let fastest = 0
   for (let i = 0; i < grid.nx * grid.ny; i++) fastest = Math.max(fastest, Math.hypot(grid.u[i], grid.v[i]))
   ctx.report([{ label: '数据时间', value: grid.time }, { label: '全球最大风速', value: `${fastest.toFixed(1)} m/s` }])
-  return { onParam: apply }
+  const onQuality = (quality: Quality) => { trails.share = presets[quality].trails }
+  onQuality(qualityOf(params.quality))
+  return { onParam: apply, onQuality }
 }
 
 export default setup

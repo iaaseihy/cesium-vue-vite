@@ -3,13 +3,17 @@ import {
   PixelFormat, PrimitiveType, RenderState, Sampler, ShaderProgram, Texture, VertexArray,
 } from 'cesium'
 import { mulberry32 } from '@/lib/scatter'
-import { MAX_LATITUDE, advance, sampleWind, spawn, type WindArea, type WindGrid } from '@/lib/wind'
-import { HISTORY, LIFE, WIND_FRAGMENT, WIND_VERTEX } from './shaders'
+import { MAX_LATITUDE, advance, outside, sampleWind, spawn, type WindArea, type WindGrid } from '@/lib/wind'
+import { COLUMNS, HISTORY, LIFE, WIND_FRAGMENT, WIND_VERTEX } from './shaders'
 
-const COUNT = 8000
+/** 一行放不下全部粒子（部分显卡贴图最宽 8192），分成上下几段存。 */
+const BLOCKS = 2
+const COUNT = COLUMNS * BLOCKS
 const STEP_SECONDS = 0.05
 /** 掉帧时一帧最多补这么多步，避免越补越慢。 */
 const MAX_STEPS = 4
+/** 画面外的粒子分这么多批检查，约半秒轮完一遍。 */
+const STRAY_BATCHES = 10
 /** 气流画在离地这么高的位置（米），避开山地。 */
 const ALTITUDE = 12000
 
@@ -19,6 +23,8 @@ export class WindTrails {
   length = 1
   width = 2
   density = 1
+  /** 画质决定的上限，0 至 1。 */
+  share = 1
   /** 新粒子出现的范围，随镜头变化。 */
   area: WindArea = { west: -180, east: 180, south: -90, north: 90 }
   /** 镜头高度（米）。粒子速度按它换算，远近看起来一样快。 */
@@ -38,8 +44,8 @@ export class WindTrails {
   constructor(context: any, private readonly grid: WindGrid, cameraHeight: number) {
     this.cameraHeight = cameraHeight
     this.trails = new Texture({
-      context, width: COUNT, height: HISTORY, pixelFormat: PixelFormat.RGBA, pixelDatatype: PixelDatatype.FLOAT, sampler: Sampler.NEAREST,
-      source: { width: COUNT, height: HISTORY, arrayBufferView: new Float32Array(COUNT * HISTORY * 4) }, flipY: false,
+      context, width: COLUMNS, height: HISTORY * BLOCKS, pixelFormat: PixelFormat.RGBA, pixelDatatype: PixelDatatype.FLOAT, sampler: Sampler.NEAREST,
+      source: { width: COLUMNS, height: HISTORY * BLOCKS, arrayBufferView: new Float32Array(COUNT * HISTORY * 4) }, flipY: false,
     })
     for (let i = 0; i < COUNT; i++) {
       this.respawn(i)
@@ -87,14 +93,19 @@ export class WindTrails {
       const [lng, lat] = advance(position[i * 2], position[i * 2 + 1], wind, seconds)
       position[i * 2] = lng
       position[i * 2 + 1] = lat
-      if (++age[i] > LIFE || Math.abs(lat) > MAX_LATITUDE) this.respawn(i)
+      // 镜头拉近或移开后，留在画面外的粒子分批搬回来，避免同时闪现。
+      const stray = i % STRAY_BATCHES === this.head % STRAY_BATCHES && outside(this.area, lng, lat)
+      if (++age[i] > LIFE || Math.abs(lat) > MAX_LATITUDE || stray) this.respawn(i)
       row[i * 4] = CesiumMath.toRadians(position[i * 2])
       row[i * 4 + 1] = CesiumMath.toRadians(position[i * 2 + 1])
       row[i * 4 + 2] = Math.hypot(wind[0], wind[1])
       row[i * 4 + 3] = age[i]
     }
     this.head = (this.head + 1) % HISTORY
-    this.trails.copyFrom({ yOffset: this.head, source: { width: COUNT, height: 1, arrayBufferView: row } })
+    for (let block = 0; block < BLOCKS; block++) {
+      const part = row.subarray(block * COLUMNS * 4, (block + 1) * COLUMNS * 4)
+      this.trails.copyFrom({ yOffset: block * HISTORY + this.head, source: { width: COLUMNS, height: 1, arrayBufferView: part } })
+    }
   }
 
   update(frameState: any): void {
@@ -107,7 +118,7 @@ export class WindTrails {
       this.pending -= STEP_SECONDS
     }
     this.pending = Math.min(this.pending, STEP_SECONDS)
-    this.command.instanceCount = Math.round(COUNT * this.density)
+    this.command.instanceCount = Math.round(COUNT * this.density * this.share)
     frameState.commandList.push(this.command)
   }
 

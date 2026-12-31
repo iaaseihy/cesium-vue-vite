@@ -10,7 +10,7 @@ const meta: FeatureMeta = {
     speed: { type: 'range', label: '流动速度', min: 0.2, max: 3, step: 0.1, default: 1 },
     length: { type: 'range', label: '尾迹长度', min: 0.1, max: 1, step: 0.05, default: 0.8 },
     width: { type: 'range', label: '线宽', min: 1, max: 5, step: 0.5, default: 2, unit: '像素' },
-    density: { type: 'range', label: '气流密度', min: 0.1, max: 1, step: 0.05, default: 0.7 },
+    density: { type: 'range', label: '气流密度', min: 0.1, max: 1, step: 0.05, default: 0.8 },
   },
 }
 

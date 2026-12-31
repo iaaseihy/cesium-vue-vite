@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { outside } from '../src/lib/wind'
 import { advance, sampleWind, spawn, type WindGrid } from '@/lib/wind'
 import { mulberry32 } from '@/lib/scatter'
 
@@ -44,5 +45,25 @@ describe('spawn', () => {
       expect(lat).toBeGreaterThanOrEqual(-10)
       expect(lat).toBeLessThanOrEqual(20)
     }
+  })
+})
+
+describe('粒子是否离开画面', () => {
+  const area = { west: 100, east: 140, south: 0, north: 40 }
+  it('范围内和一成余量内都不算离开', () => {
+    expect(outside(area, 120, 20)).toBe(false)
+    expect(outside(area, 97, 20)).toBe(false)
+    expect(outside(area, 90, 20)).toBe(true)
+    expect(outside(area, 120, 50)).toBe(true)
+  })
+  it('跨越 180° 经线的范围', () => {
+    const across = { west: 160, east: -160, south: -20, north: 20 }
+    expect(outside(across, 179, 0)).toBe(false)
+    expect(outside(across, -170, 0)).toBe(false)
+    expect(outside(across, 0, 0)).toBe(true)
+  })
+  it('全球范围内没有粒子离开', () => {
+    const globe = { west: -180, east: 180, south: -90, north: 90 }
+    for (const lng of [-180, 0, 179.9]) expect(outside(globe, lng, 60)).toBe(false)
   })
 })

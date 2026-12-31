@@ -27,6 +27,15 @@ export function advance(lng: number, lat: number, [u, v]: readonly [number, numb
   return [((((nextLng + 180) % 360) + 360) % 360) - 180, nextLat]
 }
 
+/** 是否已离开范围，四周留一成余量。 */
+export function outside({ west, east, south, north }: WindArea, lng: number, lat: number): boolean {
+  const width = east >= west ? east - west : east - west + 360
+  const height = north - south
+  if (lat < south - height * 0.1 || lat > north + height * 0.1) return true
+  const across = (((lng - west + width * 0.1) % 360) + 360) % 360
+  return across > width * 1.2
+}
+
 /** 在范围内按面积均匀取一点，高纬度不会过密。 */
 export function spawn(area: WindArea, random: () => number): [number, number] {
   const width = area.east >= area.west ? area.east - area.west : area.east - area.west + 360
