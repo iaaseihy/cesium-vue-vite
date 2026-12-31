@@ -14,6 +14,15 @@
 
 ## 3. 青城山角色贴地漫游
 
-- **资料边界**：按《Cesium + WebGPU，我把林克带到了青城山》标题检索，未取得可核实的微信原文或源码。以下是基于本仓库的备选设计，不是对文章实现的复述。
-- **参考文件与能做什么**：`legacy/src/components/views/cesium/fppRoaming/FPPRoming.vue` 的 `onTick`、`camera.lookAt` 和视角释放；`src/cesium/features/terrain-cut/index.ts` 的地形采样。先在局部东、北、天坐标系积分行走速度，用 `globe.getHeight` 获取已加载地形高程；停步后异步精采并平滑校正，丢弃过期结果。相机跟随与角色朝向分离，退出恢复输入。用自有或授权模型。
-- **预计改动**：先做 `fpp-roaming` 输入、地形跟随和镜头，约 250–400 行；角色动画和独立 WebGPU 渲染路径另估。需要原文链接方可进一步核对。
+- **已读**：GISBuddy [《Cesium + WebGPU，我把林克带到了青城山》](https://mp.weixin.qq.com/s/haQ4DuB5vtidOSUggUBkQg) 第 01–04 节。文章描述共用相机、米制局部坐标、河道局部加密、汇流口共享纹理坐标、参数化村落和贴地跟随。原工程需向作者另行获取；不复刻人物、美术或整段场景。
+- **实现方向**：参考 `legacy/src/components/views/cesium/fppRoaming/FPPRoming.vue` 的相机跟随和 `src/cesium/features/terrain-cut/index.ts` 的采样。先做可键盘控制的第一人称，再用仓库自带的 Xbot 做第三人称，WebGPU 提供近景效果，降级仍可行走。约 3–5 个文件、250–400 行。
+
+## 4. Mind3D 水利仿真
+
+- **已读**：[Mind3D 官网](https://mind3d.cn/) 水利和低空专题、[GPU 流体模拟](https://mind3d.cn/images/benefit-gpu-fluid.html) 及该页提供的 `benefit-gpu-fluid-sandcastle-url.txt`。只按文本查看 Sandcastle 中的 `WaterFluid`、`CustomPrimitive`、高度图与 `ComputeCommand` 各阶段，未运行外部脚本。官网介绍与公众号文章不是同一来源。
+- **实现方向**：在 `fluid` 用本地地形高度图、可移动水源、相邻格通量和交替读写的 GPU 纹理，展示水流绕过山脊。与仅按水位比较的 `flood` 区分；不是工程预测工具。约 2–4 个文件、180–320 行。不导入商业引擎或整段复制示例。
+
+## 5. GitHub 定向检索
+
+- 按 `cesium examples` 检索并筛选公开项目，并非全网穷举。已阅读 [Cesium-Examples](https://github.com/jiawanlong/Cesium-Examples) 的 `README.md` 空间分析目录，选用地形剖面与通视分析方向：复用 `measure` 的地表加密，按视线与高程差标明首个遮挡位置和净空，预计 120–180 行。
+- [cesium-threejs-experiment](https://github.com/CesiumGS/cesium-threejs-experiment) 的 `README.md` 介绍跨引擎组合画面；这里保持一个共享 Viewer，不另建 Three 渲染器。[cesium-workshop](https://github.com/CesiumGS/cesium-workshop) 已弃用，[three-cesium-examples](https://github.com/z2586300277/three-cesium-examples) 也已宣布迁移，均未直接引入依赖或资产。
