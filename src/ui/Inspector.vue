@@ -20,9 +20,12 @@ function restore() { for (const [key, spec] of changed.value) setParam(key, spec
   <aside v-if="active" class="panel" :class="{ expanded }" aria-label="功能参数">
     <h1>{{ active.title }}</h1>
     <p class="summary">{{ active.summary }}</p>
-    <div v-if="status === 'loading'" class="loading" role="status"><span />正在加载数据和模型…</div>
+    <div v-if="status === 'loading'" role="status">
+      <div class="loading"><span />正在加载…</div>
+      <div v-for="(_, key) in active.params" :key="key" class="placeholder" aria-hidden="true" />
+    </div>
     <p v-if="message" class="error" role="alert">{{ message }}</p>
-    <button v-if="status === 'error'" class="button retry" @click="open(active.id)">重新加载</button>
+    <button v-if="status === 'error'" class="button retry" @click="open(active.id)">重试</button>
     <button v-if="status === 'ready' && active.block !== 'pages'" class="button toggle" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起参数' : '调整参数' }}</button>
     <div v-if="status === 'ready' && active.block !== 'pages'" class="controls">
       <ParamControl id="param-quality" :spec="qualitySpec" :value="quality" @change="setParam('quality', $event)" />
@@ -46,6 +49,7 @@ aside { padding: var(--gap); }
 h1 { margin: 0; font-size: var(--title); line-height: 24px; font-weight: 650; letter-spacing: -0.01em; }
 .summary { margin: var(--unit) 0 var(--gap); color: var(--muted); font-size: var(--caption); line-height: 20px; }
 .loading { display: flex; align-items: center; gap: var(--unit); min-height: var(--control); color: var(--muted); }
+.placeholder { height: var(--control); margin-top: var(--unit); border-radius: var(--radius-small); background: var(--raised); }
 .loading span { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 .retry { width: 100%; }

@@ -31,9 +31,14 @@ const report = (value: Reading[]) => { readings.value = value }
 
 /** 画布首次用到时才创建，只看 Three.js 时不会加载 Cesium。 */
 function getStage(id: StageId): Promise<Stage> {
-  return stages[id] ??= id === 'cesium'
+  if (stages[id]) return stages[id]
+  const loading = id === 'cesium'
     ? import('@/cesium/stage').then((module) => module.createStage(hosts.cesium, hosts.credits, report, (text) => { notice.value = text }))
     : import('@/three/stage').then((module) => module.createStage(hosts.three, report))
+  return stages[id] = loading.catch((error) => {
+    delete stages[id]
+    throw error
+  })
 }
 
 async function show(id: StageId | undefined): Promise<Stage | undefined> {

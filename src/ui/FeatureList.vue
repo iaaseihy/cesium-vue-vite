@@ -41,11 +41,11 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch))
 </script>
 
 <template>
-  <nav class="panel" :class="{ expanded: expanded || query }" aria-label="功能列表">
+  <nav class="panel" :class="{ expanded }" aria-label="功能列表">
     <header>
       <RouterLink to="/" class="brand">Geo Lab<span>{{ features.length }} 个功能</span></RouterLink>
       <button class="button toggle" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? '收起列表' : '选择功能' }}</button>
-      <input ref="search" v-model="query" type="search" placeholder="搜索功能，按 / 聚焦" aria-label="搜索功能" />
+      <input ref="search" v-model="query" type="search" @input="expanded = !!query" placeholder="搜索功能，按 / 聚焦" aria-label="搜索功能" />
       <div class="blocks" role="group" aria-label="功能分块">
         <button v-for="item in BLOCKS" :key="item.id" :aria-pressed="!query && block === item.id" @click="block = item.id; query = ''">{{ item.label }}</button>
       </div>
@@ -82,10 +82,11 @@ section a.on { background: var(--selected); font-weight: 600; }
 .on .thumb { box-shadow: 0 0 0 2px var(--accent); }
 .toggle { display: none; width: 100%; margin-top: var(--unit); }
 @media (max-width: 960px) {
-  .toggle { display: block; }
-  .brand { margin-bottom: 0; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--unit); padding-block: var(--unit); }
+  .toggle { display: block; margin: 0; }
+  .brand { margin-bottom: 0; justify-content: start; gap: var(--unit); }
   nav:not(.expanded) :is(.blocks, .scroll) { display: none; }
-  input { margin-top: var(--unit); }
+  input, .blocks { grid-column: 1 / -1; margin-top: 0; }
 }
 .empty { padding: var(--gap) var(--unit); overflow-wrap: anywhere; color: var(--muted); }
 </style>
