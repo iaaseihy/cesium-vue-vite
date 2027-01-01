@@ -16,7 +16,7 @@ const setup: FeatureSetup = async (ctx, params) => {
   const inverse = Matrix4.inverseTransformation(local, new Matrix4())
   const point = (x: number, y: number) => walk.position(x, y, -0.25)
   const trees: Tree[] = []
-  for (let i = -9; i <= 9; i++) for (let j = -8; j <= 10; j++) {
+  for (let i = -9; i <= 9; i++) for (let j = -18; j <= 18; j++) {
     if (!i) continue
     const angle = i * 16.33 + j * 5.38
     const p = point(i * 10 + 3 * Math.sin(angle), j * 10 + 3 * Math.cos(angle))
@@ -25,7 +25,7 @@ const setup: FeatureSetup = async (ctx, params) => {
       tint: [0.5, 0.52, 0.5], crowd: 0.5, normal: [0, 0, 1] })
   }
   // 步道两侧各补一排窄冠树，近处才有林间感。
-  for (const side of [-1, 1]) for (let j = -8; j <= 10; j++) {
+  for (const side of [-1, 1]) for (let j = -18; j <= 18; j++) {
     const angle = side * 2.7 + j * 5.38
     const p = point(side * (6.5 + 1.2 * Math.sin(angle)), j * 10 + 5 + Math.cos(angle))
     trees.push({ position: Matrix4.multiplyByPoint(inverse, p, new Cartesian3()),
