@@ -42,10 +42,16 @@ const setup: FeatureSetup = async (ctx, params) => {
     positions: [point(0, -170), point(0, 170)], clampToGround: true, width: 6,
     material: Color.fromCssColorString('#ffe49b').withAlpha(0.75),
   } })
-  const gpu = await ctx.guard(createHiker(ctx).catch(() => undefined))
-  const fallback = ctx.addPrimitive(await ctx.guard(Model.fromGltfAsync({
-    url: '/data/models/Xbot.glb', modelMatrix: local, show: !gpu,
-  }), m => m.destroy()))
+  let xbot: Model | undefined
+  try {
+    xbot = ctx.addPrimitive(await ctx.guard(
+      Model.fromGltfAsync({ url: '/data/models/Xbot.glb', modelMatrix: local }), m => m.destroy()))
+  } catch (error) {
+    if (ctx.disposed) throw error
+  }
+  // 椭球小人只在模型文件加载失败时兜底。
+  const hiker = xbot ? undefined : await ctx.guard(createHiker(ctx).catch(() => undefined))
+  if (!xbot && !hiker) throw new Error('人物模型没有加载成功，请检查网络后重试')
   ctx.set(ctx.viewer.clock, 'currentTime', JulianDate.clone(ctx.viewer.clock.currentTime))
   ctx.set(ctx.viewer.clock, 'shouldAnimate', true)
   let previous = '', phase = 0, last = performance.now()
@@ -56,17 +62,18 @@ const setup: FeatureSetup = async (ctx, params) => {
     if (moving) phase += Math.min(now - last, 250) * 0.0035 * params.speed
     last = now
     forward.heading = walk.pose.heading
-    const model = Transforms.headingPitchRollToFixedFrame(position, forward)
-    const rendered = gpu?.(model, moving ? Math.sin(phase) : 0)
-    params.renderer = rendered ? 'WebGPU' : 'Cesium · Xbot'
-    if (rendered) return
-    fallback.show = true
+    if (!xbot) {
+      const model = Transforms.headingPitchRollToFixedFrame(position, forward)
+      params.renderer = hiker!(model, moving ? Math.sin(phase) : 0) ? '简化人物' : '已中断，请重新打开功能'
+      return
+    }
+    params.renderer = 'Xbot'
     forward.heading -= Math.PI / 2
-    fallback.modelMatrix = Transforms.headingPitchRollToFixedFrame(position, forward)
+    xbot.modelMatrix = Transforms.headingPitchRollToFixedFrame(position, forward)
     const name = moving ? (params.speed > 3 ? 'run' : 'walk') : 'idle'
-    if (fallback.ready && previous !== name) {
-      fallback.activeAnimations.removeAll()
-      fallback.activeAnimations.add({ name, loop: ModelAnimationLoop.REPEAT })
+    if (xbot.ready && previous !== name) {
+      xbot.activeAnimations.removeAll()
+      xbot.activeAnimations.add({ name, loop: ModelAnimationLoop.REPEAT })
       previous = name
     }
   })
