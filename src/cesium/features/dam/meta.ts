@@ -4,6 +4,7 @@ const meta: FeatureMeta = {
   id: 'dam', title: '水坝开闸', subtitle: '八孔闸门与泄洪水流', category: 'tiles',
   summary: '选择闸门组并调节开度，观察水流和上下游水位差。水量变化仅为示意，非水力计算。',
   view: { lng: 109.00705, lat: 30.93588, height: 384, heading: 270, pitch: -12 },
+  thumbView: { lng: 109.00635, lat: 30.93547, height: 371, heading: 275, pitch: -13 },
   params: {
     gates: { type: 'select', label: '闸门', default: 'all', options: [
       { label: '全部', value: 'all' }, { label: '表孔 1–4', value: 'upper' }, { label: '底孔 5–8', value: 'lower' },
