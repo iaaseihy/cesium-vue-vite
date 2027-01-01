@@ -106,7 +106,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   float grain = clamp(0.5 + (c.y + e.x * 0.9 + fine.y * 0.8) * visibleC / (ripples * 4.0), 0.0, 1.0);
   // 细波淡出后用大尺度阵风扰动岸线，避免远处重新露出掩膜的台阶。
   float coastGrain = mix(clamp(gust - 0.5, 0.0, 1.0), grain, visibleC);
-  float m = mask + (coastGrain - 0.5) * 0.12 * (1.0 - smoothstep(0.85, 1.0, mask));
+  float m = mask + (coastGrain - 0.5) * 0.06 * (1.0 - smoothstep(0.85, 1.0, mask));
   float water = smoothstep(0.35, 0.75, m);
   float shallow = 1.0 - smoothstep(0.35, 0.92, m);
   float through = pow(max(dot(-view, sun), 0.0), 3.0) * crest;
@@ -149,7 +149,7 @@ czm_material czm_getMaterial(czm_materialInput materialInput) {
   foam *= foamAmount * mix(1.0, 0.55, smoothstep(2000.0, 20000.0, dist));
   // 拍岸的白浪：贴着岸线的一窄条，随浪起伏进退。
   float surge = (slopeA.x + slopeB.x + slopeB.y) * 1.3 + (gust - 1.0) * 0.12;
-  float front = m + surge * 0.52 + 0.075 * tide;
+  float front = m + surge * 0.30 + 0.075 * tide;
   float surf = smoothstep(0.35, 0.48, front) * (1.0 - smoothstep(0.54, 0.76, front));
   surf += (1.0 - smoothstep(0.02, 0.15, abs(front - 0.68))) * web * 0.40;
   // 岸浪只留在岸线附近，近海不出现孤立的泡沫团。
