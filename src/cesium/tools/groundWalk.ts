@@ -9,7 +9,7 @@ const limit = (half - 2) * step
 
 export async function groundWalk(ctx: FeatureContext, params: Record<string, any>, lng: number, lat: number) {
   const { scene, signal } = ctx
-  const origin = { east: 0, north: 0, heading: 0, pitch: -0.12 }
+  const origin = { east: 0, north: 0, heading: 0, pitch: params.range ? -0.03 : -0.12 }
   const pose: Pose = { ...origin }
   const scale = METERS_PER_DEGREE * Math.cos(CesiumMath.toRadians(lat))
   const coord = (x: number, y: number) => Cartographic.fromDegrees(lng + x / scale, lat + y / METERS_PER_DEGREE)
@@ -56,7 +56,7 @@ export async function groundWalk(ctx: FeatureContext, params: Record<string, any
     const point = position(pose.east, pose.north)
     const range = params.range ?? 0
     const x = pose.east - Math.sin(pose.heading) * range, y = pose.north - Math.cos(pose.heading) * range
-    const eye = position(x, y, params.eye + range * 0.38)
+    const eye = position(x, y, params.eye + range * 0.18)
     const rise = Cartographic.fromCartesian(eye).height - Cartographic.fromCartesian(point).height
     const pitch = range ? pose.pitch - Math.atan2(rise - params.eye, range) : pose.pitch
     scene.camera.setView({ destination: eye, orientation: { heading: pose.heading, pitch: CesiumMath.clamp(pitch, -1.5, 1.5), roll: 0 } })
