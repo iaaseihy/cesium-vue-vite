@@ -1,0 +1,1 @@
+[{"name":"start"},{"name":"walk","params":{"auto":true,"speed":2}},{"name":"run","params":{"speed":4}}]
