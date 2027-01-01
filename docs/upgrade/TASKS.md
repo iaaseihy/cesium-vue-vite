@@ -138,7 +138,51 @@ T34 会删除旧代码。轮到它时先停下来问我，我同意了再做。
 
 - **T35/T36**（`268e997`、`6deff37`、`c17a429`）：[桌面前后对比](screenshots/polish/ui) · [移动端前后对比](screenshots/polish/ui-mobile)。标题、正文、辅助文字分别为 20、14、12 px，按 8 px 栅格对齐。缩略图加载和失败时保留 72×40 占位。390×844 下列表和面板可独立滚动，状态栏不盖住版权。
 - **三档画质**（`ea58c2d`）：[调整前](screenshots/polish/quality/before/standard.jpg) · [低](screenshots/polish/quality/after/low.jpg) / [中](screenshots/polish/quality/after/standard.jpg) / [高](screenshots/polish/quality/after/high.jpg)。切档不重置镜头，Cesium、Three.js 切换保留选择。中档按原生 1920×1080 验收，不能用低档降分辨率代替。
-- **性能复测**：`npm run build && node scripts/perf.mjs medium clouds ocean forest`。使用硬件加速的前台 Chrome，起始视角等瓦片加载后各采样 15 秒，目标为各场景平均 ≥55 fps。本机 Apple M5（Metal）分别为 59.9、60.0、60.0 fps；其他中端显卡需在目标机复测。对比历史版本时使用同一硬件、浏览器模式和机位，核对云层帧率无回退。`shot.mjs` 的软件渲染帧率不作依据。
+- **性能复测**：脚本完成，基线未测。Apple M5 旧数据已作废。运行 `npm run build`，用硬件加速的前台 Chrome 执行 `node scripts/perf.mjs medium clouds ocean forest wind`，将 `medium` 分别换成 `low`、`high` 测其余两档。默认 1920×1080，RTX 4070 另设 `PERF_SIZE=2560x1440` 复测三档。起始视角等瓦片加载后各采样 15 秒，帧率单位为 fps，P95 单位为毫秒。RTX 4070 在 1920×1080 中档的目标为 60 fps（帧间隔 P95 ≤ 16.7 毫秒），2560×1440 只记录。
+
+| 显卡（含显存） | 尺寸 | 功能 | 档位 | 帧率 | 帧间隔 P95 | CPU P95 | GPU P95 |
+|---|---|---|---|---|---|---|---|
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `clouds` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `ocean` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `forest` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `wind` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `clouds` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `ocean` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `forest` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `wind` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `clouds` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `ocean` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `forest` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 1920×1080 | `wind` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `clouds` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `ocean` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `forest` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `wind` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `clouds` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `ocean` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `forest` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `wind` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `clouds` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `ocean` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `forest` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 4070，12 GB | 2560×1440 | `wind` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `clouds` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `ocean` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `forest` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `wind` | 低 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `clouds` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `ocean` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `forest` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `wind` | 中 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `clouds` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `ocean` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `forest` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+| NVIDIA GeForce RTX 2080 Ti，11 GB | 1920×1080 | `wind` | 高 | 待实测 | 待实测 | 待实测 | 待实测 |
+
+实测环境（用 `nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv` 核对型号、显存和驱动）：
+
+- RTX 4070：系统、显卡驱动、Chrome 版本、日期、提交号均待实测时填写。
+- RTX 2080 Ti：系统、显卡驱动、Chrome 版本、日期、提交号均待实测时填写。
 
 ## 第四组：Three.js
 
