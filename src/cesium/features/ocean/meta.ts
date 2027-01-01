@@ -7,6 +7,7 @@ const meta: FeatureMeta = {
   category: 'environment',
   summary: '海浪随风速和风向变化，阳光在海面铺出光带，从浪尖到太空都连续。',
   view: { lng: 122.9, lat: 24.2, height: 42, heading: 78, pitch: -7 },
+  thumbView: { lng: 122.9, lat: 24.2, height: 28, heading: 78, pitch: -12 },
   params: {
     hour: { type: 'range', label: '北京时间', min: 0, max: 24, step: 0.25, default: 6.5, unit: '时' },
     wind: { type: 'range', label: '风速', min: 1, max: 22, step: 0.5, default: 8, unit: 'm/s' },

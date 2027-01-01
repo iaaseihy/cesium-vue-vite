@@ -7,6 +7,7 @@ const meta: FeatureMeta = {
   category: 'environment',
   summary: '圈一片山地，自动长出松、阔叶和灌木混交的森林，走近能看清枝叶。',
   view: { lng: 103.6075, lat: 30.9985, height: 1420, heading: -8, pitch: -20 },
+  thumbView: { lng: 103.5917, lat: 30.99039, height: 1848, heading: 40, pitch: -34 },
   params: {
     mix: {
       type: 'select', label: '林型', default: 'mixed',
