@@ -1,6 +1,7 @@
 import { Cartesian3, Cartographic, Math as CesiumMath, sampleTerrainMostDetailed } from 'cesium'
 import type { FeatureContext } from '@/cesium/engine/FeatureContext'
 import { METERS_PER_DEGREE } from '@/lib/geo'
+import { isTyping } from '@/lib/typing'
 import { advance, groundAt, type Pose } from '@/lib/walk'
 
 const half = 24, step = 8, size = half * 2 + 1
@@ -28,7 +29,7 @@ export async function groundWalk(ctx: FeatureContext, params: Record<string, any
   ctx.set(scene.screenSpaceCameraController, 'enableCollisionDetection', false)
   const down = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey || !/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code)) return
-    if (e.target instanceof HTMLInputElement && e.code.startsWith('Arrow')) return
+    if (isTyping(e) || (e.target instanceof HTMLInputElement && e.code.startsWith('Arrow'))) return
     e.preventDefault()
     keys.add(e.code)
   }

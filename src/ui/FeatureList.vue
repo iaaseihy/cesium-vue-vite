@@ -6,7 +6,7 @@ import type { BlockId } from '@/core/types'
 import FeatureThumb from './FeatureThumb.vue'
 import LabIcon from './LabIcon.vue'
 import SearchEmpty from './SearchEmpty.vue'
-import { isTyping } from './typing'
+import { isTyping } from '@/lib/typing'
 
 const { active } = useLab()
 const query = ref('')

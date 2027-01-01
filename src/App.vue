@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useLab } from '@/composables/useLab'
-import { isTyping } from '@/ui/typing'
+import { isTyping } from '@/lib/typing'
 import TopBar from '@/ui/TopBar.vue'
 import FeatureList from '@/ui/FeatureList.vue'
 import Inspector from '@/ui/Inspector.vue'
