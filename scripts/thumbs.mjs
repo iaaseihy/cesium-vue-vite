@@ -28,10 +28,23 @@ let failed = 0
 for (const { id, block } of all.filter((item) => !wanted.length || wanted.includes(item.id))) {
   problems.length = 0
   const error = await page.evaluate(async (id) => {
+    window.__unpin?.()
+    delete window.__unpin
     await __lab.open(id, 0)
     if (__lab.status.value !== 'ready') return __lab.message.value || '加载失败'
     const feature = __lab.active.value
-    if (feature.thumbView) __lab.stage.value.flyHome({ ...feature, view: feature.thumbView }, 0)
+    if (id === 'forest') __lab.setParam('hour', 15) // 下午光从镜头背后来，树冠才亮
+    if (feature.thumbView) {
+      const { camera, scene } = __lab.stage.value.viewer
+      const radians = (degrees) => (degrees * Math.PI) / 180
+      const { lng, lat, height, heading, pitch } = feature.thumbView
+      const pin = () => camera.setView({
+        destination: scene.globe.ellipsoid.cartographicToCartesian({ longitude: radians(lng), latitude: radians(lat), height }),
+        orientation: { heading: radians(heading), pitch: radians(pitch), roll: 0 },
+      })
+      window.__unpin = scene.preRender.addEventListener(pin)
+      pin()
+    }
     // 在光带接近终点时暂停，避免缩小后只看得见出发城市。
     if (id === 'arc-lines') {
       await new Promise((resolve) => setTimeout(resolve, 1700))
