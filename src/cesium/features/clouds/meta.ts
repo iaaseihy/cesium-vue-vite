@@ -7,6 +7,7 @@ const meta: FeatureMeta = {
   category: 'environment',
   summary: '真实的全球云图，从太空一直飞进云层，云会在地面投下影子。',
   view: { lng: 112, lat: 28, height: 9000000, heading: 0, pitch: -90 },
+  thumbView: { lng: 122, lat: 12, height: 6000000, heading: 340, pitch: -72 },
   params: {
     hour: { type: 'range', label: '北京时间', min: 0, max: 24, step: 0.25, default: 9.5, unit: '时' },
     coverage: { type: 'range', label: '云量', min: 0, max: 1, step: 0.01, default: 0.5 },
